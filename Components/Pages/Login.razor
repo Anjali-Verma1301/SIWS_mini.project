@@ -1,0 +1,532 @@
+﻿@page "/login"
+@using Microsoft.AspNetCore.Components.Routing
+@using Microsoft.AspNetCore.Components.Forms
+@inject NavigationManager NavigationManager
+@inject IJSRuntime JSRuntime
+
+<!-- Main Container with Flexbox for Centering -->
+<div class="login-wrapper">
+    <!-- Animated Background Elements -->
+    <div class="grid-background"></div>
+    <div class="scanning-line"></div>
+
+    <!-- Login Card - Centered -->
+    <div class="login-card @(isError ? "shake" : "")">
+        <!-- Card Header with Logo -->
+        <div class="card-header">
+            <div class="logo">
+                <span class="logo-si">SI</span><span class="logo-ws">WS</span>
+            </div>
+            <div class="logo-subtitle">SECURITY INCIDENT WORKFLOW SYSTEM</div>
+        </div>
+
+        <!-- Card Body -->
+        <div class="card-body">
+            <!-- Title Section -->
+            <div class="title-section">
+                <h2 class="title-main">LOGIN</h2>
+                <p class="title-sub">AUTHENTICATION REQUIRED</p>
+            </div>
+
+            <!-- Error Message -->
+            @if (showError)
+            {
+                <div class="error-message">
+                    <span class="error-icon">⚠️</span>
+                    <span class="error-text">@errorMessage</span>
+                </div>
+            }
+
+            <!-- Login Form -->
+            <EditForm Model="@loginModel" OnValidSubmit="@HandleValidSubmit">
+                <DataAnnotationsValidator />
+
+                <!-- Username Field -->
+                <div class="input-group">
+                    <label for="username">USERNAME / EMAIL</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">👤</span>
+                        <InputText @bind-Value="loginModel.Username"
+                                   id="username"
+                                   placeholder="Enter your credentials"
+                                   class="form-input" />
+                    </div>
+                    <ValidationMessage For="@(() => loginModel.Username)" class="validation-message" />
+                </div>
+
+                <!-- Password Field -->
+                <div class="input-group">
+                    <label for="password">PASSWORD</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">🔒</span>
+                        <InputText @bind-Value="loginModel.Password"
+                                   id="password"
+                                   type="@(showPassword ? "text" : "password")"
+                                   placeholder="Enter your password"
+                                   class="form-input" />
+                        <span class="password-toggle" @onclick="TogglePassword">
+                            @(showPassword ? "HIDE" : "SHOW")
+                        </span>
+                    </div>
+                    <ValidationMessage For="@(() => loginModel.Password)" class="validation-message" />
+                </div>
+
+                <!-- Options Row -->
+                <div class="options-row">
+                    <label class="remember-checkbox">
+                        <InputCheckbox @bind-Value="loginModel.RememberMe" />
+                        <span class="checkbox-text">REMEMBER TERMINAL</span>
+                    </label>
+                    <a href="/forgot-password" class="forgot-link">FORGOT PASSWORD?</a>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="submit-btn" disabled="@isLoading">
+                    @if (isLoading)
+                    {
+                        <span class="loading-spinner"></span>
+                        <span>AUTHENTICATING...</span>
+                    }
+                    else
+                    {
+                        <span>ACCESS SYSTEM</span>
+                    }
+                </button>
+            </EditForm>
+
+            <!-- Divider -->
+            <div class="divider">
+                <div class="divider-line"></div>
+                <span class="divider-text">OR</span>
+                <div class="divider-line"></div>
+            </div>
+
+            <!-- Alternative Login Options -->
+            <div class="alt-login-grid">
+                <button class="alt-btn" @onclick="HandleSSO" disabled="@isLoading">
+                    <span class="alt-icon">🔐</span>
+                    <span>SSO LOGIN</span>
+                </button>
+                <button class="alt-btn" @onclick="Handle2FA" disabled="@isLoading">
+                    <span class="alt-icon">📱</span>
+                    <span>2FA CODE</span>
+                </button>
+            </div>
+
+            <!-- Sign Up Link -->
+            <div class="signup-section">
+                <span class="signup-text">NEW USER?</span>
+                <a href="/register" class="signup-link">REQUEST ACCESS →</a>
+            </div>
+        </div>
+
+        <!-- Card Footer -->
+        <div class="card-footer">
+            <div class="status-indicator">
+                <span class="pulse-dot"></span>
+                <span class="status-text">SYSTEM: OPERATIONAL | ENCRYPTION: AES-256</span>
+            </div>
+            <div class="security-badges">
+                <span class="badge">🔒 SECURE CONNECTION</span>
+                <span class="badge">⚡ 24/7 MONITORING</span>
+            </div>
+        </div>
+    </div>
+</div>
+<style>
+    /* RESET STYLES */
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        background: #0a0c10;
+        font-family: 'Rajdhani', sans-serif;
+    }
+
+    /* LOGIN WRAPPER */
+    .login-wrapper {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #0a0c10;
+        padding: 20px;
+    }
+
+    /* LOGIN CARD */
+    .login-card {
+        width: 100%;
+        max-width: 480px;
+        background: #0d1117;
+        border: 1px solid #1e2a38;
+        border-radius: 12px;
+        padding: 40px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+
+    /* LOGO */
+    .logo {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .logo-si {
+        font-size: 36px;
+        font-weight: 700;
+        color: #c0392b;
+    }
+
+    .logo-ws {
+        font-size: 36px;
+        font-weight: 700;
+        color: #f0f4f8;
+    }
+
+    .logo-subtitle {
+        font-family: 'Share Tech Mono', monospace;
+        color: #4a6170;
+        font-size: 11px;
+        letter-spacing: 2px;
+        text-align: center;
+    }
+
+    /* TITLE */
+    .title-section {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .title-main {
+        color: #c0392b;
+        font-size: 28px;
+        letter-spacing: 4px;
+        margin-bottom: 8px;
+    }
+
+    .title-sub {
+        color: #4a6170;
+        font-size: 12px;
+        font-family: 'Share Tech Mono', monospace;
+    }
+
+    /* INPUT GROUPS */
+    .input-group {
+        margin-bottom: 20px;
+    }
+
+        .input-group label {
+            display: block;
+            color: #4a6170;
+            font-size: 12px;
+            margin-bottom: 8px;
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+    .input-wrapper {
+        position: relative;
+    }
+
+    .form-input {
+        width: 100%;
+        padding: 14px 15px;
+        background: #111827;
+        border: 1px solid #1e2a38;
+        border-radius: 6px;
+        color: #f0f4f8;
+        font-family: 'Share Tech Mono', monospace;
+        font-size: 14px;
+    }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #c0392b;
+        }
+
+    /* PASSWORD TOGGLE */
+    .password-toggle {
+        position: absolute;
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #4a6170;
+        cursor: pointer;
+        font-size: 12px;
+        font-family: 'Share Tech Mono', monospace;
+    }
+
+    /* OPTIONS ROW */
+    .options-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: 20px 0;
+    }
+
+    .remember-checkbox {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #4a6170;
+        font-size: 12px;
+        font-family: 'Share Tech Mono', monospace;
+    }
+
+    .forgot-link {
+        color: #4a6170;
+        text-decoration: none;
+        font-size: 12px;
+        font-family: 'Share Tech Mono', monospace;
+    }
+
+        .forgot-link:hover {
+            color: #c0392b;
+        }
+
+    /* SUBMIT BUTTON */
+    .submit-btn {
+        width: 100%;
+        padding: 16px;
+        background: #c0392b;
+        border: none;
+        border-radius: 6px;
+        color: white;
+        font-weight: 600;
+        letter-spacing: 3px;
+        cursor: pointer;
+        font-family: 'Share Tech Mono', monospace;
+        font-size: 15px;
+        margin-bottom: 20px;
+    }
+
+        .submit-btn:hover {
+            background: #a93226;
+            box-shadow: 0 0 20px rgba(192, 57, 43, 0.5);
+        }
+
+    /* DIVIDER */
+    .divider {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin: 25px 0;
+    }
+
+    .divider-line {
+        flex: 1;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, #c0392b, transparent);
+    }
+
+    .divider-text {
+        color: #4a6170;
+        font-size: 12px;
+        font-family: 'Share Tech Mono', monospace;
+    }
+
+    /* ALTERNATIVE LOGIN */
+    .alt-login-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .alt-btn {
+        padding: 12px;
+        background: transparent;
+        border: 1px solid #1e2a38;
+        border-radius: 6px;
+        color: #4a6170;
+        font-family: 'Share Tech Mono', monospace;
+        cursor: pointer;
+    }
+
+        .alt-btn:hover {
+            border-color: #c0392b;
+            color: #c0392b;
+        }
+
+    /* SIGNUP SECTION */
+    .signup-section {
+        text-align: center;
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid #1e2a38;
+    }
+
+    .signup-text {
+        color: #4a6170;
+        font-size: 13px;
+        font-family: 'Share Tech Mono', monospace;
+    }
+
+    .signup-link {
+        color: #c0392b;
+        text-decoration: none;
+        font-size: 13px;
+        font-family: 'Share Tech Mono', monospace;
+        margin-left: 5px;
+    }
+
+    /* FOOTER */
+    .card-footer {
+        margin-top: 25px;
+        text-align: center;
+    }
+
+    .status-indicator {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin-bottom: 15px;
+    }
+
+    .pulse-dot {
+        width: 8px;
+        height: 8px;
+        background: #00ff00;
+        border-radius: 50%;
+        animation: pulse 2s infinite;
+    }
+
+     pulse {
+        0% {
+            box-shadow: 0 0 0 0 rgba(0, 255, 0, 0.7);
+        }
+
+        70% {
+            box-shadow: 0 0 0 10px rgba(0, 255, 0, 0);
+        }
+
+        100% {
+            box-shadow: 0 0 0 0 rgba(0, 255, 0, 0);
+        }
+    }
+
+    .status-text {
+        color: #4a6170;
+        font-size: 10px;
+        font-family: 'Share Tech Mono', monospace;
+    }
+
+    .security-badges {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+    }
+
+    .badge {
+        color: #2a3745;
+        font-size: 10px;
+        font-family: 'Share Tech Mono', monospace;
+    }
+
+    /* ERROR MESSAGE */
+    .error-message {
+        background: rgba(192, 57, 43, 0.1);
+        border: 1px solid #c0392b;
+        border-radius: 6px;
+        padding: 12px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .error-text {
+        color: #c0392b;
+        font-size: 13px;
+        font-family: 'Share Tech Mono', monospace;
+    }
+
+    /* RESPONSIVE */
+    @@media (max-width: 480px) {
+        .login-card {
+            padding: 25px;
+        }
+
+        .options-row {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .alt-login-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .security-badges {
+            flex-direction: column;
+            gap: 8px;
+        }
+    }
+</style>
+
+@code {
+    private class LoginModel
+    {
+        public string Username { get; set; } = string.Empty;
+        public string Password { get; set; } = string.Empty;
+        public bool RememberMe { get; set; } = true;
+    }
+
+    private LoginModel loginModel = new();
+    private bool showError = false;
+    private string errorMessage = "";
+    private bool isLoading = false;
+    private bool showPassword = false;
+    private bool isError = false;
+
+    private async Task HandleValidSubmit()
+    {
+        isLoading = true;
+        showError = false;
+        isError = false;
+
+        try
+        {
+            await Task.Delay(1500);
+
+            if (!string.IsNullOrWhiteSpace(loginModel.Username) &&
+                !string.IsNullOrWhiteSpace(loginModel.Password))
+            {
+                NavigationManager.NavigateTo("/");
+            }
+            else
+            {
+                errorMessage = "ERROR: Invalid credentials. Please check your input.";
+                showError = true;
+                isError = true;
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"ERROR: {ex.Message}";
+            showError = true;
+            isError = true;
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void TogglePassword()
+    {
+        showPassword = !showPassword;
+    }
+
+    private async Task HandleSSO()
+    {
+        await JSRuntime.InvokeVoidAsync("alert", "INITIALIZING SSO PROTOCOL...");
+    }
+
+    private async Task Handle2FA()
+    {
+        await JSRuntime.InvokeVoidAsync("alert", "REQUESTING 2FA CODE...\nCheck your authenticator app.");
+    }
+}
