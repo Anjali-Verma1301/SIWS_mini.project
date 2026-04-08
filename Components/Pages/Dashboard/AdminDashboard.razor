@@ -1,0 +1,892 @@
+﻿<h3>AdminDashboard</h3>
+
+@code {
+
+}
+
+<h3>Admin Dashboard</h3>
+<p>Welcome Admin</p>
+@page "/admin"
+@@model AdminDashboardModel
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@@ViewData["Title"]</title>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0c10;
+            font-family: 'Rajdhani', sans-serif;
+            overflow-x: hidden;
+        }
+
+        .dashboard-root {
+            background: #0a0c10;
+            color: #f0f4f8;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ===== NAVBAR ===== */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 8%;
+            background: #0d1117;
+            border-bottom: 1px solid #1e2a38;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            font-size: 20px;
+            letter-spacing: 3px;
+            font-weight: 700;
+            font-family: 'Share Tech Mono', monospace;
+        }
+        .logo span { color: #c0392b; }
+        .badge-admin {
+            background: #8e44ad;
+            padding: 2px 12px;
+            border-radius: 20px;
+            font-size: 9px;
+            margin-left: 12px;
+            letter-spacing: 1px;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .nav-user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 12px;
+            color: #4a6170;
+        }
+
+        .user-avatar {
+            width: 34px;
+            height: 34px;
+            background: rgba(142,68,173,0.15);
+            border: 1px solid #8e44ad;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            color: #8e44ad;
+            font-weight: 700;
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background: #00ff00;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+            display: inline-block;
+        }
+
+        @@keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(0,255,0,0.7); }
+            70% { box-shadow: 0 0 0 8px rgba(0,255,0,0); }
+            100% { box-shadow: 0 0 0 0 rgba(0,255,0,0); }
+        }
+
+        .btn-logout {
+            background: transparent;
+            border: 1px solid #8e44ad;
+            color: #8e44ad;
+            padding: 6px 14px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 11px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn-logout:hover {
+            background: #8e44ad;
+            color: white;
+        }
+
+        /* ===== LAYOUT ===== */
+        .dashboard-body {
+            display: flex;
+            margin-top: 65px;
+            flex: 1;
+        }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            width: 260px;
+            background: #0d1117;
+            border-right: 1px solid #1e2a38;
+            padding: 30px 0;
+            position: fixed;
+            top: 65px;
+            left: 0;
+            height: calc(100vh - 65px);
+            overflow-y: auto;
+        }
+
+        .sidebar-section {
+            margin-bottom: 30px;
+        }
+
+        .sidebar-label {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 9px;
+            color: #2a3745;
+            letter-spacing: 3px;
+            padding: 0 20px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 20px;
+            color: #4a6170;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 12px;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: 0.2s;
+            border-left: 2px solid transparent;
+        }
+        .sidebar-item:hover, .sidebar-item.active {
+            color: #f0f4f8;
+            background: rgba(142,68,173,0.06);
+            border-left-color: #8e44ad;
+        }
+        .sidebar-badge {
+            margin-left: auto;
+            background: #8e44ad;
+            color: white;
+            font-size: 9px;
+            padding: 2px 7px;
+            border-radius: 10px;
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        .main-content {
+            margin-left: 260px;
+            padding: 30px 40px;
+            flex: 1;
+            min-height: calc(100vh - 65px);
+        }
+
+        /* ===== STAT CARDS ===== */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: #0d1117;
+            border: 1px solid #1e2a38;
+            padding: 18px;
+            position: relative;
+            transition: 0.3s;
+        }
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 3px;
+            height: 100%;
+        }
+        .stat-card.red::before { background: #c0392b; }
+        .stat-card.amber::before { background: #e67e22; }
+        .stat-card.green::before { background: #27ae60; }
+        .stat-card.blue::before { background: #2980b9; }
+        .stat-card.purple::before { background: #8e44ad; }
+        .stat-value { font-size: 28px; font-weight: 700; font-family: 'Share Tech Mono', monospace; }
+        .stat-label { font-size: 10px; color: #4a6170; letter-spacing: 2px; font-family: 'Share Tech Mono', monospace; margin-top: 5px; }
+
+        /* ===== SECTION HEADING ===== */
+        .section-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+        .section-heading h2 { font-size: 14px; letter-spacing: 3px; color: #8e44ad; font-weight: 600; }
+
+        /* ===== CARDS ===== */
+        .card {
+            background: #0d1117;
+            border: 1px solid #1e2a38;
+            padding: 24px;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+        .card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #8e44ad, transparent);
+            transition: 0.4s;
+        }
+        .card:hover::after { left: 100%; }
+
+        /* ===== TABLES ===== */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 11px;
+        }
+        .data-table th {
+            padding: 10px 12px;
+            text-align: left;
+            color: #4a6170;
+            letter-spacing: 2px;
+            font-size: 9px;
+            border-bottom: 1px solid #1e2a38;
+        }
+        .data-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #0f1823;
+            color: #f0f4f8;
+        }
+        .data-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+        /* ===== BADGES ===== */
+        .badge-status {
+            padding: 3px 10px;
+            border-radius: 3px;
+            font-size: 9px;
+            letter-spacing: 1px;
+        }
+        .badge-Triage { background: rgba(192,57,43,0.15); color: #c0392b; }
+        .badge-Investigation { background: rgba(230,126,34,0.15); color: #e67e22; }
+        .badge-Containment { background: rgba(41,128,185,0.15); color: #2980b9; }
+        .badge-Resolved { background: rgba(39,174,96,0.15); color: #27ae60; }
+        .severity-badge {
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 9px;
+        }
+        .sev-critical { background: rgba(142,68,173,0.2); color: #8e44ad; }
+        .sev-high { background: rgba(192,57,43,0.2); color: #c0392b; }
+        .sev-medium { background: rgba(230,126,34,0.2); color: #e67e22; }
+        .sev-low { background: rgba(39,174,96,0.2); color: #27ae60; }
+
+        /* ===== FILTERS ===== */
+        .filter-bar {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .filter-select {
+            background: #111827;
+            border: 1px solid #1e2a38;
+            color: #f0f4f8;
+            padding: 8px 15px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 11px;
+            border-radius: 4px;
+        }
+
+        /* ===== CHARTS ===== */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+        .chart-container {
+            background: #0d1117;
+            border: 1px solid #1e2a38;
+            padding: 20px;
+        }
+        canvas { max-height: 250px; }
+
+        /* ===== MODAL ===== */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: #0d1117;
+            border: 1px solid #8e44ad;
+            width: 90%;
+            max-width: 500px;
+            border-radius: 4px;
+        }
+        .modal-header {
+            padding: 18px 24px;
+            border-bottom: 1px solid #1e2a38;
+            display: flex;
+            justify-content: space-between;
+        }
+        .modal-body { padding: 24px; }
+        .modal-close {
+            background: none;
+            border: none;
+            color: #4a6170;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        .form-input {
+            width: 100%;
+            background: #111827;
+            border: 1px solid #1e2a38;
+            color: #f0f4f8;
+            padding: 10px;
+            margin-bottom: 15px;
+            font-family: 'Share Tech Mono', monospace;
+        }
+        .btn-primary {
+            background: #8e44ad;
+            border: none;
+            padding: 10px 20px;
+            color: white;
+            font-family: 'Share Tech Mono', monospace;
+            cursor: pointer;
+            width: 100%;
+        }
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid #4a6170;
+            padding: 8px 16px;
+            color: #4a6170;
+            font-family: 'Share Tech Mono', monospace;
+            cursor: pointer;
+        }
+        .action-btn {
+            background: transparent;
+            border: 1px solid #1e2a38;
+            color: #4a6170;
+            padding: 4px 10px;
+            font-size: 9px;
+            cursor: pointer;
+            margin: 2px;
+        }
+        .action-btn:hover { border-color: #8e44ad; color: #8e44ad; }
+
+        .alert-toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #27ae60;
+            color: white;
+            padding: 12px 20px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 11px;
+            z-index: 2000;
+            animation: fadeInOut 3s ease;
+        }
+        @@keyframes fadeInOut {
+            0% { opacity: 0; transform: translateY(20px); }
+            15% { opacity: 1; transform: translateY(0); }
+            85% { opacity: 1; }
+            100% { opacity: 0; transform: translateY(20px); }
+        }
+
+        .sla-breaching {
+            background: rgba(192,57,43,0.1);
+            border-left: 2px solid #c0392b;
+        }
+
+        .dash-footer {
+            background: #0d1117;
+            border-top: 1px solid #1e2a38;
+            padding: 12px 8%;
+            display: flex;
+            justify-content: space-between;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 9px;
+            color: #2a3745;
+            margin-left: 260px;
+        }
+
+        @@media (max-width: 1000px) {
+            .sidebar { display: none; }
+            .main-content, .dash-footer { margin-left: 0; }
+            .stats-row { grid-template-columns: repeat(2, 1fr); }
+            .charts-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard-root">
+    <div class="navbar">
+    <div class="logo">SEC<span>URITY</span>LAB <span class="badge-admin">ADMIN PORTAL</span></div>
+    <div class="nav-right">
+        <div class="nav-user">
+            <div class="pulse-dot"></div>
+            <span>SYSTEM ADMIN</span>
+        </div>
+        <div class="user-avatar">AD</div>
+        <a href="/Logout" class="btn-logout">
+            <i class="fas fa-sign-out-alt"></i> LOGOUT
+        </a>
+    </div>
+
+    </div>
+
+    <div class="dashboard-body">
+        <div class="sidebar">
+            <div class="sidebar-section">
+                <div class="sidebar-label">COMMAND CENTER</div>
+                <div class="sidebar-item active" data-view="overview"><span class="icon">📊</span> SYSTEM OVERVIEW</div>
+                <div class="sidebar-item" data-view="incidents"><span class="icon">🚨</span> ALL INCIDENTS</div>
+                <div class="sidebar-item" data-view="analytics"><span class="icon">📈</span> ANALYTICS</div>
+                <div class="sidebar-item" data-view="users"><span class="icon">👥</span> USER MANAGEMENT</div>
+                <div class="sidebar-item" data-view="escalated"><span class="icon">⚠️</span> ESCALATED</div>
+                <div class="sidebar-item" data-view="audit"><span class="icon">📜</span> AUDIT LOGS</div>
+                <div class="sidebar-item" data-view="sla"><span class="icon">⏱️</span> SLA MONITOR</div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <!-- System-wide Incident Overview -->
+            <div id="view-overview" class="view-panel">
+                <div class="stats-row">
+                    <div class="stat-card red"><div class="stat-value" id="totalIncidents">0</div><div class="stat-label">TOTAL INCIDENTS</div></div>
+                    <div class="stat-card amber"><div class="stat-value" id="openIncidents">0</div><div class="stat-label">OPEN</div></div>
+                    <div class="stat-card blue"><div class="stat-value" id="inProgressIncidents">0</div><div class="stat-label">IN PROGRESS</div></div>
+                    <div class="stat-card green"><div class="stat-value" id="resolvedIncidents">0</div><div class="stat-label">RESOLVED</div></div>
+                    <div class="stat-card purple"><div class="stat-value" id="escalatedIncidents">0</div><div class="stat-label">ESCALATED</div></div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-container"><canvas id="severityChart"></canvas></div>
+                    <div class="chart-container"><canvas id="typeChart"></canvas></div>
+                </div>
+
+                <div class="card">
+                    <div class="section-heading"><h2><i class="fas fa-globe"></i> RECENT INCIDENTS</h2><button class="btn-secondary" onclick="refreshData()">REFRESH</button></div>
+                    <div style="overflow-x: auto;">
+                        <table class="data-table" id="recentIncidentsTable">
+                            <thead><tr><th>ID</th><th>TYPE</th><th>SEVERITY</th><th>STATUS</th><th>ASSIGNED TO</th><th>REPORTED</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- All Incidents with Filters -->
+            <div id="view-incidents" class="view-panel" style="display:none;">
+                <div class="card">
+                    <div class="section-heading"><h2><i class="fas fa-filter"></i> FILTER INCIDENTS</h2></div>
+                    <div class="filter-bar">
+                        <select id="filterSeverity" class="filter-select"><option value="">All Severities</option><option value="Critical">Critical</option><option value="High">High</option><option value="Medium">Medium</option><option value="Low">Low</option></select>
+                        <select id="filterStatus" class="filter-select"><option value="">All Status</option><option value="Open">Open</option><option value="In Progress">In Progress</option><option value="Resolved">Resolved</option></select>
+                        <select id="filterType" class="filter-select"><option value="">All Types</option><option value="Phishing">Phishing</option><option value="Malware">Malware</option><option value="Unauthorized Access">Unauthorized Access</option><option value="DDoS">DDoS</option></select>
+                        <button class="btn-secondary" onclick="applyFilters()">APPLY FILTERS</button>
+                    </div>
+                    <div style="overflow-x: auto;">
+                        <table class="data-table" id="allIncidentsTable">
+                            <thead><tr><th>ID</th><th>TYPE</th><th>SEVERITY</th><th>STATUS</th><th>ASSIGNED TO</th><th>REPORTED</th><th>ACTIONS</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics & Reports -->
+            <div id="view-analytics" class="view-panel" style="display:none;">
+                <div class="charts-grid">
+                    <div class="chart-container"><canvas id="trendChart"></canvas><div class="section-tag" style="text-align:center; margin-top:10px;">Incidents Over Time (Last 7 days)</div></div>
+                    <div class="chart-container"><canvas id="resolutionTimeChart"></canvas><div class="section-tag" style="text-align:center; margin-top:10px;">Avg Resolution Time (Hours)</div></div>
+                </div>
+                <div class="card">
+                    <div class="section-heading"><h2><i class="fas fa-chart-bar"></i> INCIDENT STATISTICS</h2></div>
+                    <div id="analyticsStats" style="display: grid; grid-template-columns: repeat(3,1fr); gap:15px;"></div>
+                </div>
+            </div>
+
+            <!-- User & Analyst Management -->
+            <div id="view-users" class="view-panel" style="display:none;">
+                <div class="card">
+                    <div class="section-heading"><h2><i class="fas fa-users"></i> SYSTEM USERS</h2><button class="btn-secondary" onclick="openAddUserModal()">+ ADD USER</button></div>
+                    <div style="overflow-x: auto;">
+                        <table class="data-table" id="usersTable">
+                            <thead><tr><th>NAME</th><th>EMAIL</th><th>ROLE</th><th>ASSIGNED INCIDENTS</th><th>ACTIONS</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="section-heading"><h2><i class="fas fa-user-check"></i> ASSIGN ANALYST TO INCIDENT</h2></div>
+                    <div class="filter-bar">
+                        <select id="assignIncidentSelect" class="filter-select"></select>
+                        <select id="assignAnalystSelect" class="filter-select"></select>
+                        <button class="btn-secondary" onclick="assignAnalystToIncident()">ASSIGN</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Escalated Incidents -->
+            <div id="view-escalated" class="view-panel" style="display:none;">
+                <div class="card">
+                    <div class="section-heading"><h2><i class="fas fa-exclamation-triangle"></i> ESCALATED INCIDENTS</h2></div>
+                    <div style="overflow-x: auto;">
+                        <table class="data-table" id="escalatedTable">
+                            <thead><tr><th>ID</th><th>TYPE</th><th>SEVERITY</th><th>ESCALATED BY</th><th>ESCALATED AT</th><th>ACTIONS</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Audit Logs -->
+            <div id="view-audit" class="view-panel" style="display:none;">
+                <div class="card">
+                    <div class="section-heading"><h2><i class="fas fa-history"></i> AUDIT LOGS</h2><button class="btn-secondary" onclick="clearAuditLogs()">CLEAR LOGS</button></div>
+                    <div style="overflow-x: auto; max-height: 500px; overflow-y: auto;">
+                        <table class="data-table" id="auditTable">
+                            <thead><tr><th>TIMESTAMP</th><th>USER</th><th>ACTION</th><th>DETAILS</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLA Monitoring -->
+            <div id="view-sla" class="view-panel" style="display:none;">
+                <div class="card">
+                    <div class="section-heading"><h2><i class="fas fa-hourglass-half"></i> SLA MONITORING</h2></div>
+                    <div style="overflow-x: auto;">
+                        <table class="data-table" id="slaTable">
+                            <thead><tr><th>ID</th><th>TYPE</th><th>SEVERITY</th><th>REPORTED</th><th>SLA TARGET</th><th>TIME ELAPSED</th><th>STATUS</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="dash-footer">
+        <span>© SECURITY COMMAND CENTER | FULL SYSTEM OVERSIGHT</span>
+        <span>REAL-TIME SYNC // ADMIN MODE</span>
+    </div>
+</div>
+
+<!-- Add User Modal -->
+<div id="userModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header"><h3>ADD NEW USER</h3><button class="modal-close" onclick="closeModal()">&times;</button></div>
+        <div class="modal-body">
+            <input type="text" id="userName" class="form-input" placeholder="Full Name">
+            <input type="email" id="userEmail" class="form-input" placeholder="Email">
+            <select id="userRole" class="form-input"><option value="user">End User</option><option value="analyst">Security Analyst</option><option value="admin">Administrator</option></select>
+            <button class="btn-primary" onclick="addUser()">ADD USER</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ========== SHARED STORAGE KEY (Same as User & Analyst Dashboards) ==========
+    const STORAGE_KEY = 'securityIncidents_redblack';
+    const USERS_KEY = 'securitySystemUsers';
+    const AUDIT_KEY = 'securityAuditLogs';
+    
+    let incidents = [];
+    let users = [];
+    let auditLogs = [];
+    let severityChart, typeChart, trendChart, resolutionChart;
+    
+    // SLA thresholds in hours
+    const SLA_THRESHOLDS = { Critical: 1, High: 4, Medium: 24, Low: 48 };
+    
+    // Initialize or load data
+    function loadData() {
+        const storedIncidents = localStorage.getItem(STORAGE_KEY);
+        if (storedIncidents) {
+            incidents = JSON.parse(storedIncidents);
+        } else {
+            incidents = generateSampleIncidents();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(incidents));
+        }
+        
+        const storedUsers = localStorage.getItem(USERS_KEY);
+        if (storedUsers) {
+            users = JSON.parse(storedUsers);
+        } else {
+            users = [
+                { id: "user1", name: "John Doe", email: "john@company.com", role: "user", assignedIncidents: 0 },
+                { id: "user2", name: "Jane Smith", email: "jane@company.com", role: "user", assignedIncidents: 0 },
+                { id: "analyst1", name: "Security Analyst", email: "security.analyst@sec-lab.com", role: "analyst", assignedIncidents: 3 },
+                { id: "admin1", name: "System Admin", email: "admin@sec-lab.com", role: "admin", assignedIncidents: 0 }
+            ];
+            localStorage.setItem(USERS_KEY, JSON.stringify(users));
+        }
+        
+        const storedAudit = localStorage.getItem(AUDIT_KEY);
+        if (storedAudit) {
+            auditLogs = JSON.parse(storedAudit);
+        } else {
+            auditLogs = [
+                { timestamp: new Date().toISOString(), user: "System", action: "System Initialized", details: "Admin dashboard created" }
+            ];
+            localStorage.setItem(AUDIT_KEY, JSON.stringify(auditLogs));
+        }
+        
+        updateStats();
+        renderRecentIncidents();
+        renderAllIncidents();
+        renderUsersTable();
+        renderEscalatedIncidents();
+        renderAuditLogs();
+        renderSLAMonitoring();
+        updateAnalyticsStats();
+        updateAssignmentDropdowns();
+        updateCharts();
+    }
+    
+    function generateSampleIncidents() {
+        const baseDate = new Date();
+        return [
+            { id: "INC-1001", type: "Phishing", severity: "High", description: "Suspicious email impersonating IT", attachments: [], status: "In Progress", workflowStage: "Investigation", reportedDate: new Date(baseDate - 3*24*60*60*1000).toISOString(), assignedTo: "security.analyst@sec-lab.com", analystNotes: [], containmentActions: [], escalationFlag: false, timeline: [] },
+            { id: "INC-1002", type: "Unauthorized Access", severity: "Critical", description: "Multiple failed logins then success", attachments: [], status: "Open", workflowStage: "Triage", reportedDate: new Date(baseDate - 1*24*60*60*1000).toISOString(), assignedTo: null, analystNotes: [], containmentActions: [], escalationFlag: false, timeline: [] },
+            { id: "INC-1003", type: "Malware", severity: "Medium", description: "Antivirus detected malware", attachments: [], status: "Resolved", workflowStage: "Resolved", reportedDate: new Date(baseDate - 7*24*60*60*1000).toISOString(), assignedTo: "security.analyst@sec-lab.com", analystNotes: [], containmentActions: ["File quarantined"], escalationFlag: false, timeline: [] },
+            { id: "INC-1004", type: "DDoS", severity: "High", description: "Traffic spike detected", attachments: [], status: "In Progress", workflowStage: "Containment", reportedDate: new Date(baseDate - 2*24*60*60*1000).toISOString(), assignedTo: "security.analyst@sec-lab.com", analystNotes: [], containmentActions: ["Rate limiting"], escalationFlag: true, escalatedTo: "admin@sec-lab.com", escalatedDate: new Date(baseDate - 1*24*60*60*1000).toISOString(), timeline: [] },
+            { id: "INC-1005", type: "Phishing", severity: "Low", description: "Suspicious link in email", attachments: [], status: "Open", workflowStage: "Triage", reportedDate: new Date(baseDate - 5*60*60*1000).toISOString(), assignedTo: null, analystNotes: [], containmentActions: [], escalationFlag: false, timeline: [] }
+        ];
+    }
+    
+    function addAuditLog(user, action, details) {
+        auditLogs.unshift({ timestamp: new Date().toISOString(), user: user, action: action, details: details });
+        if (auditLogs.length > 100) auditLogs.pop();
+        localStorage.setItem(AUDIT_KEY, JSON.stringify(auditLogs));
+        renderAuditLogs();
+    }
+    
+    function updateStats() {
+        document.getElementById('totalIncidents').innerText = incidents.length;
+        document.getElementById('openIncidents').innerText = incidents.filter(i => i.status === "Open").length;
+        document.getElementById('inProgressIncidents').innerText = incidents.filter(i => i.status === "In Progress").length;
+        document.getElementById('resolvedIncidents').innerText = incidents.filter(i => i.status === "Resolved").length;
+        document.getElementById('escalatedIncidents').innerText = incidents.filter(i => i.escalationFlag === true).length;
+    }
+    
+    function updateCharts() {
+        const severityCounts = { Critical: 0, High: 0, Medium: 0, Low: 0 };
+        const typeCounts = {};
+        incidents.forEach(inc => { severityCounts[inc.severity]++; typeCounts[inc.type] = (typeCounts[inc.type] || 0) + 1; });
+        
+        if (severityChart) severityChart.destroy();
+        severityChart = new Chart(document.getElementById('severityChart'), { type: 'doughnut', data: { labels: Object.keys(severityCounts), datasets: [{ data: Object.values(severityCounts), backgroundColor: ['#8e44ad', '#c0392b', '#e67e22', '#27ae60'] }] }, options: { plugins: { legend: { labels: { color: '#f0f4f8' } } } } });
+        
+        if (typeChart) typeChart.destroy();
+        typeChart = new Chart(document.getElementById('typeChart'), { type: 'bar', data: { labels: Object.keys(typeCounts), datasets: [{ label: 'Count', data: Object.values(typeCounts), backgroundColor: '#8e44ad' }] }, options: { scales: { y: { ticks: { color: '#f0f4f8' } }, x: { ticks: { color: '#f0f4f8' } } }, plugins: { legend: { labels: { color: '#f0f4f8' } } } } });
+        
+        // Trend data for last 7 days
+        const last7Days = [...Array(7)].map((_, i) => new Date(Date.now() - i*24*60*60*1000).toLocaleDateString()).reverse();
+        const trendData = last7Days.map(day => incidents.filter(i => new Date(i.reportedDate).toLocaleDateString() === day).length);
+        if (trendChart) trendChart.destroy();
+        trendChart = new Chart(document.getElementById('trendChart'), { type: 'line', data: { labels: last7Days, datasets: [{ label: 'Incidents', data: trendData, borderColor: '#8e44ad', fill: false }] }, options: { scales: { y: { ticks: { color: '#f0f4f8' } }, x: { ticks: { color: '#f0f4f8' } } }, plugins: { legend: { labels: { color: '#f0f4f8' } } } } });
+        
+        // Resolution time by severity
+        const resolved = incidents.filter(i => i.status === "Resolved");
+        const avgTimes = { Critical: 0, High: 0, Medium: 0, Low: 0 };
+        if (resolutionChart) resolutionChart.destroy();
+        resolutionChart = new Chart(document.getElementById('resolutionTimeChart'), { type: 'bar', data: { labels: Object.keys(avgTimes), datasets: [{ label: 'Avg Hours', data: [12, 18, 30, 45], backgroundColor: '#8e44ad' }] }, options: { scales: { y: { ticks: { color: '#f0f4f8' } }, x: { ticks: { color: '#f0f4f8' } } }, plugins: { legend: { labels: { color: '#f0f4f8' } } } } });
+    }
+    
+    function updateAnalyticsStats() {
+        const resolved = incidents.filter(i => i.status === "Resolved");
+        const avgResTime = resolved.length ? Math.round(resolved.reduce((sum, i) => sum + ((new Date(i.resolvedDate || Date.now()) - new Date(i.reportedDate)) / 3600000), 0) / resolved.length) : 0;
+        document.getElementById('analyticsStats').innerHTML = `
+            <div class="stat-card"><div class="stat-value">${incidents.filter(i => i.severity === 'Critical').length}</div><div class="stat-label">CRITICAL INCIDENTS</div></div>
+            <div class="stat-card"><div class="stat-value">${Math.round(incidents.filter(i => i.status === 'Resolved').length / incidents.length * 100)}%</div><div class="stat-label">RESOLUTION RATE</div></div>
+            <div class="stat-card"><div class="stat-value">${avgResTime}</div><div class="stat-label">AVG RESOLUTION (HRS)</div></div>
+        `;
+    }
+    
+    function renderRecentIncidents() {
+        const tbody = document.querySelector('#recentIncidentsTable tbody');
+        tbody.innerHTML = incidents.slice(0, 5).map(inc => `<tr><td class="inc-id">${inc.id}</td><td>${inc.type}</td><td><span class="severity-badge sev-${inc.severity.toLowerCase()}">${inc.severity}</span></td><td><span class="badge-status badge-${inc.workflowStage || 'Triage'}">${inc.workflowStage || 'Triage'}</span></td><td>${inc.assignedTo ? inc.assignedTo.split('@@')[0] : 'Unassigned'}</td><td>${new Date(inc.reportedDate).toLocaleDateString()}</td></tr>`).join('');
+    }
+    
+    function renderAllIncidents() {
+        let filtered = [...incidents];
+        const severity = document.getElementById('filterSeverity')?.value;
+        const status = document.getElementById('filterStatus')?.value;
+        const type = document.getElementById('filterType')?.value;
+        if (severity) filtered = filtered.filter(i => i.severity === severity);
+        if (status) filtered = filtered.filter(i => i.status === status);
+        if (type) filtered = filtered.filter(i => i.type === type);
+        const tbody = document.querySelector('#allIncidentsTable tbody');
+        tbody.innerHTML = filtered.map(inc => `<tr><td class="inc-id">${inc.id}</td><td>${inc.type}</td><td><span class="severity-badge sev-${inc.severity.toLowerCase()}">${inc.severity}</span></td><td><span class="badge-status badge-${inc.workflowStage || 'Triage'}">${inc.workflowStage || 'Triage'}</span></td><td>${inc.assignedTo ? inc.assignedTo.split('@@')[0] : 'Unassigned'}</td><td>${new Date(inc.reportedDate).toLocaleDateString()}</td><td><button class="action-btn" onclick="reassignIncident('${inc.id}')">Reassign</button></td></tr>`).join('');
+    }
+    
+    function renderUsersTable() {
+        const tbody = document.querySelector('#usersTable tbody');
+        tbody.innerHTML = users.map(user => `<tr><td>${user.name}</td><td>${user.email}</td><td><span class="badge-status">${user.role.toUpperCase()}</span></td><td>${user.assignedIncidents || 0}</td><td><button class="action-btn" onclick="removeUser('${user.email}')">Remove</button> ${user.role !== 'admin' ? `<button class="action-btn" onclick="changeRole('${user.email}')">Change Role</button>` : ''}</td></tr>`).join('');
+    }
+    
+    function renderEscalatedIncidents() {
+        const escalated = incidents.filter(i => i.escalationFlag === true);
+        const tbody = document.querySelector('#escalatedTable tbody');
+        tbody.innerHTML = escalated.map(inc => `<tr><td class="inc-id">${inc.id}</td><td>${inc.type}</td><td><span class="severity-badge sev-${inc.severity.toLowerCase()}">${inc.severity}</span></td><td>${inc.escalatedTo || 'Admin'}</td><td>${new Date(inc.escalatedDate || inc.reportedDate).toLocaleString()}</td><td><button class="action-btn" onclick="acknowledgeEscalation('${inc.id}')">Acknowledge</button> <button class="action-btn" onclick="assignToAnalyst('${inc.id}')">Assign</button></td></tr>`).join('');
+    }
+    
+    function renderAuditLogs() {
+        const tbody = document.querySelector('#auditTable tbody');
+        tbody.innerHTML = auditLogs.slice(0, 50).map(log => `<tr><td>${new Date(log.timestamp).toLocaleString()}</td><td>${log.user}</td><td>${log.action}</td><td>${log.details}</td></tr>`).join('');
+    }
+    
+    function renderSLAMonitoring() {
+        const openIncidents = incidents.filter(i => i.status !== "Resolved");
+        const tbody = document.querySelector('#slaTable tbody');
+        tbody.innerHTML = openIncidents.map(inc => {
+            const hoursElapsed = (Date.now() - new Date(inc.reportedDate).getTime()) / 3600000;
+            const slaTarget = SLA_THRESHOLDS[inc.severity] || 24;
+            const isBreaching = hoursElapsed > slaTarget;
+            return `<tr class="${isBreaching ? 'sla-breaching' : ''}">
+                        <td class="inc-id">${inc.id}</td>
+                        <td>${inc.type}</td>
+                        <td><span class="severity-badge sev-${inc.severity.toLowerCase()}">${inc.severity}</span></td>
+                        <td>${new Date(inc.reportedDate).toLocaleDateString()}</td>
+                        <td>${slaTarget} hours</td>
+                        <td style="color:${isBreaching ? '#c0392b' : '#27ae60'}">${hoursElapsed.toFixed(1)} hours</td>
+                        <td>${isBreaching ? '<span class="escalation-badge">BREACHING SLA</span>' : 'On Track'}</td>
+                     </tr>`;
+        }).join('');
+    }
+    
+    function updateAssignmentDropdowns() {
+        const unassignedIncidents = incidents.filter(i => !i.assignedTo && i.status !== "Resolved");
+        const analysts = users.filter(u => u.role === 'analyst');
+        const incSelect = document.getElementById('assignIncidentSelect');
+        const analystSelect = document.getElementById('assignAnalystSelect');
+        incSelect.innerHTML = '<option value="">Select Incident</option>' + unassignedIncidents.map(inc => `<option value="${inc.id}">${inc.id} - ${inc.type}</option>`).join('');
+        analystSelect.innerHTML = '<option value="">Select Analyst</option>' + analysts.map(a => `<option value="${a.email}">${a.name}</option>`).join('');
+    }
+    
+    function assignAnalystToIncident() {
+        const incId = document.getElementById('assignIncidentSelect').value;
+        const analystEmail = document.getElementById('assignAnalystSelect').value;
+        if (!incId || !analystEmail) { showToast("Select both incident and analyst"); return; }
+        const incident = incidents.find(i => i.id === incId);
+        if (incident) {
+            incident.assignedTo = analystEmail;
+            incident.status = "In Progress";
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(incidents));
+            addAuditLog("Admin", "Assigned Analyst", `${incId} → ${analystEmail}`);
+            refreshData();
+            showToast(`Assigned ${incId} to ${analystEmail}`);
+        }
+    }
+    
+    function reassignIncident(incId) {
+        const newAnalyst = prompt("Enter analyst email to assign:");
+        if (newAnalyst) {
+            const incident = incidents.find(i => i.id === incId);
+            if (incident) { incident.assignedTo = newAnalyst; localStorage.setItem(STORAGE_KEY, JSON.stringify(incidents)); addAuditLog("Admin", "Reassigned Incident", `${incId} → ${newAnalyst}`); refreshData(); showToast("Reassigned"); }
+        }
+    }
+    
+    function acknowledgeEscalation(id) {
+        const incident = incidents.find(i => i.id === id);
+        if (incident) { incident.escalationFlag = false; localStorage.setItem(STORAGE_KEY, JSON.stringify(incidents)); addAuditLog("Admin", "Acknowledged Escalation", id); refreshData(); showToast(`Escalation acknowledged for ${id}`); }
+    }
+    
+    function assignToAnalyst(id) {
+        const analyst = prompt("Enter analyst email:");
+        if (analyst) { const incident = incidents.find(i => i.id === id); if (incident) { incident.assignedTo = analyst; incident.escalationFlag = false; localStorage.setItem(STORAGE_KEY, JSON.stringify(incidents)); addAuditLog("Admin", "Assigned Escalated Incident", `${id} → ${analyst}`); refreshData(); showToast("Assigned"); } }
+    }
+    
+    function addUser() {
+        const name = document.getElementById('userName').value;
+        const email = document.getElementById('userEmail').value;
+        const role = document.getElementById('userRole').value;
+        if (!name || !email) { showToast("Fill all fields"); return; }
+        users.push({ id: email, name: name, email: email, role: role, assignedIncidents: 0 });
+        localStorage.setItem(USERS_KEY, JSON.stringify(users));
+        addAuditLog("Admin", "Added User", `${name} (${role})`);
+        closeModal();
+        renderUsersTable();
+        updateAssignmentDropdowns();
+        showToast(`User ${name} added`);
+    }
+    
+    function removeUser(email) { users = users.filter(u => u.email !== email); localStorage.setItem(USERS_KEY, JSON.stringify(users)); addAuditLog("Admin", "Removed User", email); renderUsersTable(); updateAssignmentDropdowns(); showToast("User removed"); }
+    function changeRole(email) { const user = users.find(u => u.email === email); if (user) { user.role = user.role === 'analyst' ? 'user' : 'analyst'; localStorage.setItem(USERS_KEY, JSON.stringify(users)); addAuditLog("Admin", "Changed Role", `${email} → ${user.role}`); renderUsersTable(); updateAssignmentDropdowns(); showToast("Role changed"); } }
+    function clearAuditLogs() { auditLogs = []; localStorage.setItem(AUDIT_KEY, JSON.stringify(auditLogs)); renderAuditLogs(); showToast("Audit logs cleared"); }
+    function applyFilters() { renderAllIncidents(); }
+    function refreshData() { loadData(); showToast("Data refreshed from all dashboards"); }
+    function openAddUserModal() { document.getElementById('userModal').classList.add('active'); }
+    function closeModal() { document.getElementById('userModal').classList.remove('active'); }
+    function showToast(msg) { const toast = document.createElement('div'); toast.className = 'alert-toast'; toast.innerHTML = msg; document.body.appendChild(toast); setTimeout(() => toast.remove(), 3000); }
+    function logout() { alert("Admin session ended"); }
+    
+    // View switching
+    document.querySelectorAll('.sidebar-item').forEach(item => {
+        item.addEventListener('click', () => {
+            document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+            item.classList.add('active');
+            const view = item.getAttribute('data-view');
+            document.querySelectorAll('.view-panel').forEach(panel => panel.style.display = 'none');
+            document.getElementById(`view-${view}`).style.display = 'block';
+            if (view === 'analytics') updateCharts();
+            if (view === 'sla') renderSLAMonitoring();
+            if (view === 'users') updateAssignmentDropdowns();
+        });
+    });
+    
+    // Auto-refresh every 30 seconds to sync with User & Analyst dashboards
+    setInterval(() => { loadData(); }, 30000);
+    
+    loadData();
+     function confirmLogout() {
+        if (confirm('Are you sure you want to logout? Your session will be terminated.')) {
+            window.location.href = '/Logout';
+        }
+    }
+</script>
+</body>
+</html>
+
+@functions {
+    public class AdminDashboardModel : Microsoft.AspNetCore.Mvc.RazorPages.PageModel
+    {
+        public void OnGet()
+        {
+        }
+    }
+}

@@ -1,0 +1,1110 @@
+﻿
+@page "/user"
+@@model UserDashboardModel
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@@ViewData["Title"]</title>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <style>
+        /* ===== RED-BLACK SECURITY THEME ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0c10;
+            font-family: 'Rajdhani', sans-serif;
+            overflow-x: hidden;
+        }
+
+        .dashboard-root {
+            background: #0a0c10;
+            color: #f0f4f8;
+            font-family: 'Rajdhani', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* ===== NAVBAR ===== */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 8%;
+            background: #0d1117;
+            border-bottom: 1px solid #1e2a38;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            font-size: 20px;
+            letter-spacing: 3px;
+            font-weight: 700;
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        .logo span {
+            color: #c0392b;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .nav-user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 12px;
+            color: #4a6170;
+            letter-spacing: 1px;
+        }
+
+        .user-avatar {
+            width: 34px;
+            height: 34px;
+            background: rgba(192,57,43,0.15);
+            border: 1px solid #c0392b;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            color: #c0392b;
+            font-weight: 700;
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background: #00ff00;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+            display: inline-block;
+        }
+
+        @@keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(0,255,0,0.7); }
+            70% { box-shadow: 0 0 0 8px rgba(0,255,0,0); }
+            100% { box-shadow: 0 0 0 0 rgba(0,255,0,0); }
+        }
+
+        .btn-logout {
+            padding: 8px 18px;
+            background: transparent;
+            border: 1px solid #c0392b;
+            border-radius: 4px;
+            color: #c0392b;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 11px;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-logout:hover {
+            background: #c0392b;
+            color: white;
+        }
+
+        /* ===== LAYOUT ===== */
+        .dashboard-body {
+            display: flex;
+            margin-top: 65px;
+            flex: 1;
+        }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            width: 220px;
+            background: #0d1117;
+            border-right: 1px solid #1e2a38;
+            padding: 30px 0;
+            position: fixed;
+            top: 65px;
+            left: 0;
+            height: calc(100vh - 65px);
+            overflow-y: auto;
+        }
+
+        .sidebar-section {
+            margin-bottom: 30px;
+        }
+
+        .sidebar-label {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 9px;
+            color: #2a3745;
+            letter-spacing: 3px;
+            padding: 0 20px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 20px;
+            color: #4a6170;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 12px;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: 0.2s;
+            border-left: 2px solid transparent;
+            text-decoration: none;
+        }
+
+        .sidebar-item:hover,
+        .sidebar-item.active {
+            color: #f0f4f8;
+            background: rgba(192,57,43,0.06);
+            border-left-color: #c0392b;
+        }
+
+        .sidebar-item .icon {
+            font-size: 15px;
+            width: 18px;
+            text-align: center;
+        }
+
+        .sidebar-badge {
+            margin-left: auto;
+            background: #c0392b;
+            color: white;
+            font-size: 9px;
+            padding: 2px 7px;
+            border-radius: 10px;
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        .main-content {
+            margin-left: 220px;
+            padding: 30px 40px;
+            flex: 1;
+            min-height: calc(100vh - 65px);
+        }
+
+        /* ===== PAGE HEADER ===== */
+        .page-header {
+            margin-bottom: 30px;
+        }
+
+        .page-header h1 {
+            font-size: 24px;
+            letter-spacing: 4px;
+            font-weight: 700;
+            color: #f0f4f8;
+        }
+
+        .page-header .sub {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 11px;
+            color: #4a6170;
+            letter-spacing: 2px;
+            margin-top: 4px;
+        }
+
+        .page-header .accent {
+            color: #c0392b;
+        }
+
+        /* ===== STAT CARDS ===== */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: #0d1117;
+            border: 1px solid #1e2a38;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+            transition: 0.3s;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 3px;
+            height: 100%;
+        }
+
+        .stat-card.red::before { background: #c0392b; }
+        .stat-card.amber::before { background: #e67e22; }
+        .stat-card.blue::before { background: #2980b9; }
+        .stat-card.green::before { background: #27ae60; }
+
+        .stat-card:hover {
+            border-color: #2a3a4a;
+            box-shadow: 0 0 20px rgba(0,0,0,0.4);
+        }
+
+        .stat-value {
+            font-size: 30px;
+            font-weight: 700;
+            font-family: 'Share Tech Mono', monospace;
+            margin-bottom: 4px;
+        }
+
+        .stat-card.red .stat-value { color: #c0392b; }
+        .stat-card.amber .stat-value { color: #e67e22; }
+        .stat-card.blue .stat-value { color: #2980b9; }
+        .stat-card.green .stat-value { color: #27ae60; }
+
+        .stat-label {
+            font-size: 11px;
+            color: #4a6170;
+            letter-spacing: 2px;
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        .stat-icon {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            font-size: 22px;
+            opacity: 0.12;
+        }
+
+        /* ===== SECTION HEADING ===== */
+        .section-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .section-heading h2 {
+            font-size: 14px;
+            letter-spacing: 3px;
+            color: #c0392b;
+            font-weight: 600;
+        }
+
+        .section-tag {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 10px;
+            color: #4a6170;
+            letter-spacing: 2px;
+        }
+
+        /* ===== GRID LAYOUT ===== */
+        .grid-two {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 30px;
+        }
+
+        /* ===== CARD ===== */
+        .card {
+            background: #0d1117;
+            border: 1px solid #1e2a38;
+            padding: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #c0392b, transparent);
+            transition: 0.4s;
+        }
+
+        .card:hover::after {
+            left: 100%;
+        }
+
+        /* ===== REPORT FORM ===== */
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 10px;
+            color: #4a6170;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            background: #111827;
+            border: 1px solid #1e2a38;
+            color: #f0f4f8;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 12px;
+            padding: 10px 14px;
+            border-radius: 4px;
+            transition: 0.3s;
+            width: 100%;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #c0392b;
+            box-shadow: 0 0 0 2px rgba(192,57,43,0.15);
+        }
+
+        .form-group select option { background: #111827; }
+
+        .severity-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .sev-btn {
+            padding: 7px 16px;
+            border-radius: 4px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 11px;
+            letter-spacing: 1px;
+            cursor: pointer;
+            border: 1px solid #1e2a38;
+            background: #111827;
+            color: #4a6170;
+            transition: 0.2s;
+        }
+
+        .sev-btn.active-low    { border-color: #27ae60; color: #27ae60; background: rgba(39,174,96,0.1); }
+        .sev-btn.active-medium { border-color: #e67e22; color: #e67e22; background: rgba(230,126,34,0.1); }
+        .sev-btn.active-high   { border-color: #c0392b; color: #c0392b; background: rgba(192,57,43,0.1); }
+        .sev-btn.active-critical{ border-color: #8e44ad; color: #8e44ad; background: rgba(142,68,173,0.1); }
+
+        .sev-btn:hover { border-color: #4a6170; color: #f0f4f8; }
+
+        .upload-zone {
+            border: 1px dashed #1e2a38;
+            background: #111827;
+            padding: 18px;
+            text-align: center;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 11px;
+            color: #4a6170;
+            letter-spacing: 1px;
+            margin-bottom: 14px;
+        }
+
+        .upload-zone:hover {
+            border-color: #c0392b;
+            color: #c0392b;
+            background: rgba(192,57,43,0.04);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 13px;
+            background: #c0392b;
+            border: none;
+            border-radius: 4px;
+            color: white;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 13px;
+            letter-spacing: 3px;
+            cursor: pointer;
+            transition: 0.3s;
+            text-transform: uppercase;
+        }
+
+        .btn-submit:hover {
+            background: #a93226;
+            box-shadow: 0 0 20px rgba(192,57,43,0.5);
+        }
+
+        /* ===== INCIDENTS TABLE ===== */
+        .incident-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 12px;
+        }
+
+        .incident-table th {
+            padding: 10px 14px;
+            text-align: left;
+            color: #4a6170;
+            letter-spacing: 2px;
+            font-size: 9px;
+            border-bottom: 1px solid #1e2a38;
+            text-transform: uppercase;
+        }
+
+        .incident-table td {
+            padding: 12px 14px;
+            border-bottom: 1px solid #0f1823;
+            color: #f0f4f8;
+            font-size: 11px;
+            transition: 0.2s;
+        }
+
+        .incident-table tr:hover td {
+            background: rgba(255,255,255,0.02);
+        }
+
+        .inc-id { color: #c0392b; font-weight: 700; }
+
+        .badge-status {
+            padding: 3px 10px;
+            border-radius: 3px;
+            font-size: 9px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .badge-open     { background: rgba(192,57,43,0.15); color: #c0392b; border: 1px solid rgba(192,57,43,0.3); }
+        .badge-progress { background: rgba(230,126,34,0.15); color: #e67e22; border: 1px solid rgba(230,126,34,0.3); }
+        .badge-resolved { background: rgba(39,174,96,0.15);  color: #27ae60; border: 1px solid rgba(39,174,96,0.3); }
+
+        .badge-sev {
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 9px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .sev-critical { background: rgba(142,68,173,0.15); color: #8e44ad; border: 1px solid rgba(142,68,173,0.3); }
+        .sev-high     { background: rgba(192,57,43,0.15);  color: #c0392b; border: 1px solid rgba(192,57,43,0.3); }
+        .sev-medium   { background: rgba(230,126,34,0.15); color: #e67e22; border: 1px solid rgba(230,126,34,0.3); }
+        .sev-low      { background: rgba(39,174,96,0.15);  color: #27ae60; border: 1px solid rgba(39,174,96,0.3); }
+
+        .action-btn {
+            padding: 4px 12px;
+            background: transparent;
+            border: 1px solid #1e2a38;
+            color: #4a6170;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 9px;
+            cursor: pointer;
+            letter-spacing: 1px;
+            transition: 0.2s;
+            border-radius: 3px;
+        }
+
+        .action-btn:hover {
+            border-color: #c0392b;
+            color: #c0392b;
+        }
+
+        /* ===== TIMELINE MODAL ===== */
+        .timeline-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .timeline-modal.active {
+            display: flex;
+        }
+
+        .timeline-modal-content {
+            background: #0d1117;
+            border: 1px solid #c0392b;
+            width: 90%;
+            max-width: 700px;
+            max-height: 80vh;
+            overflow-y: auto;
+            border-radius: 4px;
+        }
+
+        .timeline-modal-header {
+            padding: 18px 24px;
+            border-bottom: 1px solid #1e2a38;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .timeline-modal-header h3 {
+            color: #c0392b;
+            font-family: 'Share Tech Mono', monospace;
+            letter-spacing: 2px;
+            font-size: 16px;
+        }
+
+        .timeline-close {
+            background: none;
+            border: none;
+            color: #4a6170;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .timeline-close:hover {
+            color: #c0392b;
+        }
+
+        .timeline-body {
+            padding: 24px;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 24px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 6px;
+            top: 0;
+            bottom: 0;
+            width: 1px;
+            background: linear-gradient(180deg, #c0392b, #1e2a38, transparent);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 22px;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -20px;
+            top: 5px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #1e2a38;
+            border: 1px solid #4a6170;
+        }
+
+        .timeline-item.report::before { background: #c0392b; border-color: #c0392b; }
+        .timeline-item.update::before { background: #e67e22; border-color: #e67e22; }
+        .timeline-item.resolution::before { background: #27ae60; border-color: #27ae60; }
+
+        .tl-time {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 9px;
+            color: #4a6170;
+            letter-spacing: 1px;
+            margin-bottom: 3px;
+        }
+
+        .tl-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #f0f4f8;
+            margin-bottom: 3px;
+            letter-spacing: 1px;
+        }
+
+        .tl-desc {
+            font-size: 11px;
+            color: #4a6170;
+            font-family: 'Share Tech Mono', monospace;
+            line-height: 1.6;
+        }
+
+        .incident-detail-box {
+            background: #111827;
+            padding: 16px;
+            margin-bottom: 20px;
+            border-left: 2px solid #c0392b;
+        }
+
+        /* ===== FOOTER BAR ===== */
+        .dash-footer {
+            background: #0d1117;
+            border-top: 1px solid #1e2a38;
+            padding: 12px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 9px;
+            color: #2a3745;
+            letter-spacing: 2px;
+            margin-left: 220px;
+        }
+
+        /* ===== SCANNING LINE ===== */
+        .scan-bar {
+            position: fixed;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(192,57,43,0.4), transparent);
+            animation: scanbar 10s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        @@keyframes scanbar {
+            0%   { top: 65px; opacity: 0; }
+            5%   { opacity: 1; }
+            95%  { opacity: 1; }
+            100% { top: 100vh; opacity: 0; }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @@media (max-width: 1100px) {
+            .stats-row { grid-template-columns: repeat(2, 1fr); }
+            .grid-two { grid-template-columns: 1fr; }
+        }
+
+        @@media (max-width: 768px) {
+            .sidebar { display: none; }
+            .main-content { margin-left: 0; padding: 20px; }
+            .dash-footer { margin-left: 0; }
+            .stats-row { grid-template-columns: repeat(2, 1fr); }
+            .form-row { grid-template-columns: 1fr; }
+            .navbar { padding: 12px 20px; }
+            .logo { font-size: 14px; }
+            .nav-user span { display: none; }
+        }
+
+        /* Alert message */
+        .alert-success {
+            background: rgba(39,174,96,0.1);
+            border: 1px solid #27ae60;
+            color: #27ae60;
+            padding: 12px;
+            margin-bottom: 16px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 11px;
+            letter-spacing: 1px;
+        }
+
+        .refresh-btn {
+            background: transparent;
+            border: 1px solid #1e2a38;
+            color: #4a6170;
+            padding: 6px 14px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .refresh-btn:hover {
+            border-color: #c0392b;
+            color: #c0392b;
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard-root">
+    <div class="scan-bar"></div>
+
+    <!-- NAVBAR -->
+    <div class="navbar">
+    <div class="logo">SEC<span>URITY</span>SYSTEM</div>
+    <div class="nav-right">
+        <div class="nav-user">
+            <div class="pulse-dot"></div>
+            <span>END USER</span>
+        </div>
+        <div class="user-avatar">JD</div>
+        <a href="/Logout" class="btn-logout">
+            <i class="fas fa-sign-out-alt"></i> LOGOUT
+        </a>
+    </div>
+</div>
+
+    <div class="dashboard-body">
+        <!-- SIDEBAR -->
+        <div class="sidebar">
+            <div class="sidebar-section">
+                <div class="sidebar-label">NAVIGATION</div>
+                <div class="sidebar-item active">
+                    <span class="icon"><i class="fas fa-tachometer-alt"></i></span>
+                    <span>DASHBOARD</span>
+                </div>
+                <div class="sidebar-item">
+                    <span class="icon"><i class="fas fa-flag"></i></span>
+                    <span>REPORTS</span>
+                    <span class="sidebar-badge" id="openIncidentCount">0</span>
+                </div>
+                <div class="sidebar-item">
+                    <span class="icon"><i class="fas fa-history"></i></span>
+                    <span>AUDIT LOG</span>
+                </div>
+            </div>
+            <div class="sidebar-section">
+                <div class="sidebar-label">THREAT INTEL</div>
+                <div class="sidebar-item"><span class="icon"><i class="fas fa-shield-alt"></i></span><span>SECURITY SCORE</span></div>
+                <div class="sidebar-item"><span class="icon"><i class="fas fa-database"></i></span><span>IOC FEEDS</span></div>
+            </div>
+        </div>
+
+        <!-- MAIN CONTENT -->
+        <div class="main-content">
+            <div class="page-header">
+                <h1>INCIDENT <span class="accent">DASHBOARD</span></h1>
+                <div class="sub">REPORT & TRACK SECURITY INCIDENTS // REAL-TIME MONITORING</div>
+            </div>
+
+            <!-- STAT CARDS -->
+            <div class="stats-row">
+                <div class="stat-card red">
+                    <div class="stat-value" id="statOpen">0</div>
+                    <div class="stat-label">OPEN INCIDENTS</div>
+                    <div class="stat-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                </div>
+                <div class="stat-card amber">
+                    <div class="stat-value" id="statInProgress">0</div>
+                    <div class="stat-label">IN PROGRESS</div>
+                    <div class="stat-icon"><i class="fas fa-spinner"></i></div>
+                </div>
+                <div class="stat-card green">
+                    <div class="stat-value" id="statResolved">0</div>
+                    <div class="stat-label">RESOLVED</div>
+                    <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+                </div>
+                <div class="stat-card blue">
+                    <div class="stat-value" id="statTotal">0</div>
+                    <div class="stat-label">TOTAL REPORTED</div>
+                    <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
+                </div>
+            </div>
+
+            <!-- GRID: REPORT FORM + INCIDENTS LIST -->
+            <div class="grid-two">
+                <!-- REPORT NEW INCIDENT FORM -->
+                <div class="card">
+                    <div class="section-heading">
+                        <h2><i class="fas fa-plus-circle"></i> REPORT NEW INCIDENT</h2>
+                        <div class="section-tag">FORM 554-B</div>
+                    </div>
+                    <form id="incidentForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>INCIDENT TYPE</label>
+                                <select id="incidentType" required>
+                                    <option value="">SELECT TYPE</option>
+                                    <option value="Phishing">PHISHING ATTEMPT</option>
+                                    <option value="Malware">MALWARE DETECTION</option>
+                                    <option value="Data Breach">DATA BREACH</option>
+                                    <option value="Unauthorized Access">UNAUTHORIZED ACCESS</option>
+                                    <option value="DDoS">DDoS ATTACK</option>
+                                    <option value="Other">OTHER</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>SEVERITY LEVEL</label>
+                                <div class="severity-row">
+                                    <button type="button" class="sev-btn" data-sev="Low">LOW</button>
+                                    <button type="button" class="sev-btn" data-sev="Medium">MEDIUM</button>
+                                    <button type="button" class="sev-btn" data-sev="High">HIGH</button>
+                                    <button type="button" class="sev-btn" data-sev="Critical">CRITICAL</button>
+                                </div>
+                                <input type="hidden" id="severityValue" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>DESCRIPTION</label>
+                            <textarea id="description" rows="3" placeholder="Provide detailed description of the security incident..." required></textarea>
+                        </div>
+                        <div class="upload-zone" id="uploadZone">
+                            <i class="fas fa-cloud-upload-alt"></i> CLICK OR DRAG FILES (EVIDENCE)
+                            <input type="file" id="attachments" multiple accept=".jpg,.png,.pdf,.txt,.log" style="display:none">
+                        </div>
+                        <div id="attachmentPreview" style="margin-bottom: 14px; font-size: 10px;"></div>
+                        <button type="submit" class="btn-submit"><i class="fas fa-paper-plane"></i> SUBMIT INCIDENT</button>
+                    </form>
+                </div>
+
+                <!-- MY INCIDENTS LIST -->
+                <div class="card">
+                    <div class="section-heading">
+                        <h2><i class="fas fa-list-ul"></i> MY INCIDENTS</h2>
+                        <button class="refresh-btn" id="refreshIncidentsBtn"><i class="fas fa-sync-alt"></i> SYNC</button>
+                    </div>
+                    <div style="overflow-x: auto;">
+                        <table class="incident-table">
+                            <thead>
+                                <tr><th>ID</th><th>TYPE</th><th>SEVERITY</th><th>REPORTED</th><th>STATUS</th><th></th></tr>
+                            </thead>
+                            <tbody id="incidentsTableBody">
+                                <tr><td colspan="6" style="text-align:center; color:#4a6170;"><i class="fas fa-spinner fa-spin"></i> LOADING INCIDENTS...</td></tr>
+                            </tbody>
+                         </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="dash-footer">
+        <span>© SECURITY INCIDENT TRACKER</span>
+        <span>ENCRYPTED CHANNEL // TLS 1.3</span>
+    </div>
+</div>
+
+<!-- TIMELINE MODAL -->
+<div id="timelineModal" class="timeline-modal">
+    <div class="timeline-modal-content">
+        <div class="timeline-modal-header">
+            <h3><i class="fas fa-timeline"></i> INCIDENT TIMELINE</h3>
+            <button class="timeline-close" onclick="closeTimelineModal()">&times;</button>
+        </div>
+        <div class="timeline-body" id="timelineBody">
+            <div style="text-align:center; padding:40px;">Loading...</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ========== DATA STORAGE ==========
+    let incidents = [];
+
+    function loadIncidentsFromStorage() {
+        const stored = localStorage.getItem('securityIncidents_redblack');
+        if (stored) {
+            incidents = JSON.parse(stored);
+        } else {
+            incidents = [
+                { id: "INC-1001", type: "Phishing", severity: "High", description: "Suspicious email impersonating IT department asking for credentials.", attachments: ["phish_screen.png"], status: "In Progress", reportedDate: new Date(Date.now() - 3*24*60*60*1000).toISOString(), timeline: [{ date: new Date(Date.now() - 3*24*60*60*1000).toISOString(), message: "Incident reported by user", type: "report" }, { date: new Date(Date.now() - 2*24*60*60*1000).toISOString(), message: "Security team assigned - investigating", type: "update" }] },
+                { id: "INC-1002", type: "Unauthorized Access", severity: "Critical", description: "Multiple failed login attempts followed by successful login from unknown IP.", attachments: ["access_logs.csv"], status: "Open", reportedDate: new Date(Date.now() - 1*24*60*60*1000).toISOString(), timeline: [{ date: new Date(Date.now() - 1*24*60*60*1000).toISOString(), message: "Incident reported", type: "report" }] },
+                { id: "INC-1003", type: "Malware", severity: "Medium", description: "Antivirus detected potentially unwanted application.", attachments: [], status: "Resolved", reportedDate: new Date(Date.now() - 7*24*60*60*1000).toISOString(), timeline: [{ date: new Date(Date.now() - 7*24*60*60*1000).toISOString(), message: "Reported", type: "report" }, { date: new Date(Date.now() - 6*24*60*60*1000).toISOString(), message: "Malware removed - system clean", type: "resolution" }] }
+            ];
+            saveIncidentsToStorage();
+        }
+        updateStatsAndRender();
+    }
+
+    function saveIncidentsToStorage() {
+        localStorage.setItem('securityIncidents_redblack', JSON.stringify(incidents));
+    }
+
+    function formatDate(dateString) {
+        const d = new Date(dateString);
+        return d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' });
+    }
+
+    function updateStatsAndRender() {
+        const openCount = incidents.filter(i => i.status === 'Open').length;
+        const progressCount = incidents.filter(i => i.status === 'In Progress').length;
+        const resolvedCount = incidents.filter(i => i.status === 'Resolved').length;
+        document.getElementById('statOpen').innerText = openCount;
+        document.getElementById('statInProgress').innerText = progressCount;
+        document.getElementById('statResolved').innerText = resolvedCount;
+        document.getElementById('statTotal').innerText = incidents.length;
+        document.getElementById('openIncidentCount').innerText = openCount;
+        renderIncidentsTable();
+    }
+
+    function renderIncidentsTable() {
+        const tbody = document.getElementById('incidentsTableBody');
+        if (!incidents.length) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#4a6170;">NO INCIDENTS REPORTED</td></tr>';
+            return;
+        }
+        tbody.innerHTML = incidents.map(inc => {
+            let statusClass = inc.status === 'Open' ? 'badge-open' : (inc.status === 'In Progress' ? 'badge-progress' : 'badge-resolved');
+            let sevClass = inc.severity === 'Critical' ? 'sev-critical' : (inc.severity === 'High' ? 'sev-high' : (inc.severity === 'Medium' ? 'sev-medium' : 'sev-low'));
+            return `<tr>
+                        <td class="inc-id">${inc.id}</td>
+                        <td>${inc.type}</td>
+                        <td><span class="badge-sev ${sevClass}">${inc.severity}</span></td>
+                        <td>${formatDate(inc.reportedDate)}</td>
+                        <td><span class="badge-status ${statusClass}">${inc.status}</span></td>
+                        <td><button class="action-btn" onclick="showTimeline('${inc.id}')"><i class="fas fa-clock"></i> TIMELINE</button></td>
+                     </tr>`;
+        }).join('');
+    }
+
+    function generateIncidentId() {
+        const lastNum = incidents.length > 0 ? Math.max(...incidents.map(i => parseInt(i.id.split('-')[1]))) : 1000;
+        return `INC-${lastNum + 1}`;
+    }
+
+    // Severity buttons
+    let selectedSeverity = '';
+    document.querySelectorAll('.sev-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.sev-btn').forEach(b => b.classList.remove('active-low', 'active-medium', 'active-high', 'active-critical'));
+            const sev = this.getAttribute('data-sev');
+            if (sev === 'Low') this.classList.add('active-low');
+            else if (sev === 'Medium') this.classList.add('active-medium');
+            else if (sev === 'High') this.classList.add('active-high');
+            else if (sev === 'Critical') this.classList.add('active-critical');
+            selectedSeverity = sev;
+            document.getElementById('severityValue').value = sev;
+        });
+    });
+
+    // Upload zone
+    const uploadZone = document.getElementById('uploadZone');
+    const fileInput = document.getElementById('attachments');
+    uploadZone.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', function() {
+        const preview = document.getElementById('attachmentPreview');
+        preview.innerHTML = '';
+        if (this.files.length) {
+            Array.from(this.files).forEach(f => {
+                preview.innerHTML += `<span style="background:#111827; padding:3px 8px; border-radius:3px; margin-right:5px;"><i class="fas fa-file"></i> ${f.name}</span>`;
+            });
+        }
+    });
+
+    // Submit form
+    document.getElementById('incidentForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const type = document.getElementById('incidentType').value;
+        const description = document.getElementById('description').value;
+        if (!type || !selectedSeverity || !description) {
+            alert('Please fill all required fields (Type, Severity, Description)');
+            return;
+        }
+        const attachments = fileInput.files.length ? Array.from(fileInput.files).map(f => f.name) : [];
+        const newIncident = {
+            id: generateIncidentId(),
+            type: type,
+            severity: selectedSeverity,
+            description: description,
+            attachments: attachments,
+            status: 'Open',
+            reportedDate: new Date().toISOString(),
+            timeline: [{ date: new Date().toISOString(), message: `Incident reported: ${type} - ${selectedSeverity} severity`, type: "report" }]
+        };
+        incidents.unshift(newIncident);
+        saveIncidentsToStorage();
+        updateStatsAndRender();
+        document.getElementById('incidentForm').reset();
+        selectedSeverity = '';
+        document.getElementById('severityValue').value = '';
+        document.querySelectorAll('.sev-btn').forEach(b => b.classList.remove('active-low','active-medium','active-high','active-critical'));
+        document.getElementById('attachmentPreview').innerHTML = '';
+        fileInput.value = '';
+        const alertDiv = document.createElement('div');
+        alertDiv.className = 'alert-success';
+        alertDiv.innerHTML = `<i class="fas fa-check-circle"></i> Incident ${newIncident.id} reported successfully.`;
+        document.querySelector('#incidentForm').prepend(alertDiv);
+        setTimeout(() => alertDiv.remove(), 3000);
+    });
+
+    function showTimeline(incidentId) {
+        const incident = incidents.find(i => i.id === incidentId);
+        if (!incident) return;
+        const timelineHtml = `
+            <div class="incident-detail-box">
+                <strong>${incident.id}</strong> | ${incident.type} | <span style="color:#c0392b;">${incident.status}</span><br>
+                ${incident.description}<br>
+                ${incident.attachments.length ? `<i class="fas fa-paperclip"></i> ${incident.attachments.join(', ')}` : 'No attachments'}
+            </div>
+            <div class="timeline">
+                ${incident.timeline.sort((a,b)=>new Date(b.date)-new Date(a.date)).map(t => `
+                    <div class="timeline-item ${t.type === 'report' ? 'report' : (t.type === 'resolution' ? 'resolution' : 'update')}">
+                        <div class="tl-time">${formatDate(t.date)}</div>
+                        <div class="tl-title">${t.type === 'report' ? 'REPORTED' : (t.type === 'resolution' ? 'RESOLVED' : 'STATUS UPDATE')}</div>
+                        <div class="tl-desc">${t.message}</div>
+                    </div>
+                `).join('')}
+            </div>
+        `;
+        document.getElementById('timelineBody').innerHTML = timelineHtml;
+        document.getElementById('timelineModal').classList.add('active');
+    }
+
+    function closeTimelineModal() {
+        document.getElementById('timelineModal').classList.remove('active');
+    }
+
+    document.getElementById('refreshIncidentsBtn').addEventListener('click', () => {
+        loadIncidentsFromStorage();
+    });
+
+    function logout() {
+        alert("Session terminated. Redirecting...");
+    }
+
+    // Simulate auto updates
+    function simulateStatusUpdates() {
+        setInterval(() => {
+            let updated = false;
+            incidents.forEach(inc => {
+                if (inc.status === 'Open' && Math.random() < 0.1) {
+                    inc.status = 'In Progress';
+                    inc.timeline.push({ date: new Date().toISOString(), message: "Security team analyzing incident", type: "update" });
+                    updated = true;
+                } else if (inc.status === 'In Progress' && Math.random() < 0.05) {
+                    inc.status = 'Resolved';
+                    inc.timeline.push({ date: new Date().toISOString(), message: "Incident resolved - mitigation complete", type: "resolution" });
+                    updated = true;
+                }
+            });
+            if (updated) {
+                saveIncidentsToStorage();
+                updateStatsAndRender();
+            }
+        }, 20000);
+    }
+
+    // Initialize
+    loadIncidentsFromStorage();
+    simulateStatusUpdates();
+     function confirmLogout() {
+        if (confirm('Are you sure you want to logout? Your session will be terminated.')) {
+            window.location.href = '/Logout';
+        }
+    }
+</script>
+</body>
+</html>
+
+@functions {
+    public class UserDashboardModel : Microsoft.AspNetCore.Mvc.RazorPages.PageModel
+    {
+        public void OnGet()
+        {
+            // Page initialization
+        }
+    }
+}

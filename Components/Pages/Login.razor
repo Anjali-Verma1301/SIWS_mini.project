@@ -1,140 +1,15 @@
 ﻿@page "/login"
-@using Microsoft.AspNetCore.Components.Routing
+@using Microsoft.AspNetCore.Components
 @using Microsoft.AspNetCore.Components.Forms
-@inject NavigationManager NavigationManager
-@inject IJSRuntime JSRuntime
+@using Microsoft.JSInterop
+@inject NavigationManager Navigation
+@using System.ComponentModel.DataAnnotations;
 
-<!-- Main Container with Flexbox for Centering -->
-<div class="login-wrapper">
-    <!-- Animated Background Elements -->
-    <div class="grid-background"></div>
-    <div class="scanning-line"></div>
 
-    <!-- Login Card - Centered -->
-    <div class="login-card @(isError ? "shake" : "")">
-        <!-- Card Header with Logo -->
-        <div class="card-header">
-            <div class="logo">
-                <span class="logo-si">SI</span><span class="logo-ws">WS</span>
-            </div>
-            <div class="logo-subtitle">SECURITY INCIDENT WORKFLOW SYSTEM</div>
-        </div>
-
-        <!-- Card Body -->
-        <div class="card-body">
-            <!-- Title Section -->
-            <div class="title-section">
-                <h2 class="title-main">LOGIN</h2>
-                <p class="title-sub">AUTHENTICATION REQUIRED</p>
-            </div>
-
-            <!-- Error Message -->
-            @if (showError)
-            {
-                <div class="error-message">
-                    <span class="error-icon">⚠️</span>
-                    <span class="error-text">@errorMessage</span>
-                </div>
-            }
-
-            <!-- Login Form -->
-            <EditForm Model="@loginModel" OnValidSubmit="@HandleValidSubmit">
-                <DataAnnotationsValidator />
-
-                <!-- Username Field -->
-                <div class="input-group">
-                    <label for="username">USERNAME / EMAIL</label>
-                    <div class="input-wrapper">
-                        <span class="input-icon">👤</span>
-                        <InputText @bind-Value="loginModel.Username"
-                                   id="username"
-                                   placeholder="Enter your credentials"
-                                   class="form-input" />
-                    </div>
-                    <ValidationMessage For="@(() => loginModel.Username)" class="validation-message" />
-                </div>
-
-                <!-- Password Field -->
-                <div class="input-group">
-                    <label for="password">PASSWORD</label>
-                    <div class="input-wrapper">
-                        <span class="input-icon">🔒</span>
-                        <InputText @bind-Value="loginModel.Password"
-                                   id="password"
-                                   type="@(showPassword ? "text" : "password")"
-                                   placeholder="Enter your password"
-                                   class="form-input" />
-                        <span class="password-toggle" @onclick="TogglePassword">
-                            @(showPassword ? "HIDE" : "SHOW")
-                        </span>
-                    </div>
-                    <ValidationMessage For="@(() => loginModel.Password)" class="validation-message" />
-                </div>
-
-                <!-- Options Row -->
-                <div class="options-row">
-                    <label class="remember-checkbox">
-                        <InputCheckbox @bind-Value="loginModel.RememberMe" />
-                        <span class="checkbox-text">REMEMBER TERMINAL</span>
-                    </label>
-                    <a href="/forgot-password" class="forgot-link">FORGOT PASSWORD?</a>
-                </div>
-
-                <!-- Submit Button -->
-                <button type="submit" class="submit-btn" disabled="@isLoading">
-                    @if (isLoading)
-                    {
-                        <span class="loading-spinner"></span>
-                        <span>AUTHENTICATING...</span>
-                    }
-                    else
-                    {
-                        <span>ACCESS SYSTEM</span>
-                    }
-                </button>
-            </EditForm>
-
-            <!-- Divider -->
-            <div class="divider">
-                <div class="divider-line"></div>
-                <span class="divider-text">OR</span>
-                <div class="divider-line"></div>
-            </div>
-
-            <!-- Alternative Login Options -->
-            <div class="alt-login-grid">
-                <button class="alt-btn" @onclick="HandleSSO" disabled="@isLoading">
-                    <span class="alt-icon">🔐</span>
-                    <span>SSO LOGIN</span>
-                </button>
-                <button class="alt-btn" @onclick="Handle2FA" disabled="@isLoading">
-                    <span class="alt-icon">📱</span>
-                    <span>2FA CODE</span>
-                </button>
-            </div>
-
-            <!-- Sign Up Link -->
-            <div class="signup-section">
-                <span class="signup-text">NEW USER?</span>
-                <a href="/register" class="signup-link">REQUEST ACCESS →</a>
-            </div>
-        </div>
-
-        <!-- Card Footer -->
-        <div class="card-footer">
-            <div class="status-indicator">
-                <span class="pulse-dot"></span>
-                <span class="status-text">SYSTEM: OPERATIONAL | ENCRYPTION: AES-256</span>
-            </div>
-            <div class="security-badges">
-                <span class="badge">🔒 SECURE CONNECTION</span>
-                <span class="badge">⚡ 24/7 MONITORING</span>
-            </div>
-        </div>
-    </div>
-</div>
 <style>
-    /* RESET STYLES */
+    /* Import fonts with proper escaping */
+    @@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Share+Tech+Mono&display=swap');
+
     * {
         margin: 0;
         padding: 0;
@@ -142,391 +17,793 @@
     }
 
     body {
+        overflow: hidden;
+    }
+
+    .login-container {
+        display: flex;
+        min-height: 100vh;
+        width: 100%;
         background: #0a0c10;
+        font-family: 'Rajdhani', sans-serif;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+    }
+
+    /* Left Side - Login Form */
+    .login-form-container {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #0d1117;
+        padding: 40px;
+        position: relative;
+        overflow-y: auto;
+        height: 100vh;
+    }
+
+    .login-form-container::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #c0392b, #4a90a4, #c0392b);
+        z-index: 1;
+    }
+
+    .login-form-wrapper {
+        max-width: 420px;
+        width: 100%;
+        padding: 30px;
+        position: relative;
+        z-index: 2;
+    }
+
+    /* Mobile Logo */
+    .mobile-logo {
+        display: none;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin-bottom: 30px;
+    }
+
+    .mobile-logo svg {
+        width: 48px;
+        height: 48px;
+        filter: drop-shadow(0 0 12px rgba(192,57,43,0.5));
+    }
+
+    .mobile-logo-text {
+        font-family: 'Rajdhani', sans-serif;
+        font-weight: 700;
+        font-size: 28px;
+        letter-spacing: 3px;
+        color: #f0f4f8;
+    }
+
+    .mobile-logo-text .hi {
+        color: #c0392b;
+    }
+
+    .form-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .form-header h2 {
+        color: #f0f4f8;
+        font-size: 32px;
+        font-weight: 600;
+        margin-bottom: 10px;
         font-family: 'Rajdhani', sans-serif;
     }
 
-    /* LOGIN WRAPPER */
-    .login-wrapper {
-        min-height: 100vh;
+    .form-header p {
+        color: #4a6170;
+        font-size: 14px;
+        font-family: 'Share Tech Mono', monospace;
+    }
+
+    /* Role Dropdown Styles */
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        color: #8a9ab0;
+        margin-bottom: 8px;
+        font-size: 14px;
+        font-weight: 500;
+        letter-spacing: 0.5px;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 14px 16px;
+        background: #1a2634;
+        border: 1px solid #2a3748;
+        border-radius: 8px;
+        color: #f0f4f8;
+        font-size: 15px;
+        transition: all 0.3s;
+        font-family: 'Share Tech Mono', monospace;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: #c0392b;
+        box-shadow: 0 0 0 3px rgba(192,57,43,0.2);
+        background: #1f2d3d;
+    }
+
+    .form-control::placeholder {
+        color: #3a5060;
+    }
+
+    /* Dropdown specific styles */
+    select.form-control {
+        cursor: pointer;
+        appearance: none;
+        background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a9ab0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+        background-repeat: no-repeat;
+        background-position: right 16px center;
+        background-size: 16px;
+    }
+
+    select.form-control option {
+        background: #1a2634;
+        color: #f0f4f8;
+        padding: 10px;
+    }
+
+    .form-options {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+    }
+
+    .checkbox-container {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #8a9ab0;
+        font-size: 14px;
+        cursor: pointer;
+    }
+
+    .checkbox-container input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        accent-color: #c0392b;
+    }
+
+    .forgot-link {
+        color: #4a90a4;
+        text-decoration: none;
+        font-size: 14px;
+        transition: color 0.3s;
+    }
+
+    .forgot-link:hover {
+        color: #c0392b;
+    }
+
+    .login-btn {
+        width: 100%;
+        padding: 16px;
+        background: linear-gradient(45deg, #c0392b, #a0332a);
+        border: none;
+        border-radius: 8px;
+        color: white;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        font-family: 'Rajdhani', sans-serif;
+        letter-spacing: 1px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .login-btn:hover {
+        background: linear-gradient(45deg, #a0332a, #c0392b);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(192,57,43,0.3);
+    }
+
+    .login-btn:active {
+        transform: translateY(0);
+    }
+
+    .login-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .spinner {
+        width: 20px;
+        height: 20px;
+        border: 3px solid rgba(255,255,255,0.3);
+        border-radius: 50%;
+        border-top-color: white;
+        animation: spin 1s linear infinite;
+    }
+
+    @@keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    .register-link {
+        text-align: center;
+        margin-top: 20px;
+        color: #4a6170;
+        font-size: 14px;
+    }
+
+    .register-link a {
+        color: #c0392b;
+        text-decoration: none;
+        font-weight: 600;
+        transition: color 0.3s;
+    }
+
+    .register-link a:hover {
+        color: #e67e22;
+        text-decoration: underline;
+    }
+
+    .form-footer {
+        margin-top: 30px;
+        text-align: center;
+        color: #3a5060;
+        font-size: 12px;
+        font-family: 'Share Tech Mono', monospace;
+    }
+
+    /* Alert Messages */
+    .alert {
+        padding: 12px 16px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        font-size: 14px;
+        font-family: 'Share Tech Mono', monospace;
+    }
+
+    .alert-danger {
+        background: rgba(192,57,43,0.2);
+        border: 1px solid #c0392b;
+        color: #e67e22;
+    }
+
+    .alert-warning {
+        background: rgba(230,126,34,0.2);
+        border: 1px solid #e67e22;
+        color: #e67e22;
+    }
+
+    .alert-success {
+        background: rgba(26,122,74,0.2);
+        border: 1px solid #1a7a4a;
+        color: #1a7a4a;
+    }
+
+    /* Right Side - Logo Container */
+    .logo-container {
+        flex: 1;
         display: flex;
         align-items: center;
         justify-content: center;
         background: #0a0c10;
-        padding: 20px;
+        padding: 40px;
+        position: relative;
+        overflow: hidden;
+        height: 100vh;
     }
 
-    /* LOGIN CARD */
-    .login-card {
+    .logo-container::before {
+        content: '';
+        position: absolute;
         width: 100%;
-        max-width: 480px;
+        height: 100%;
+        background: radial-gradient(circle at 50% 50%, rgba(192,57,43,0.1) 0%, transparent 60%);
+        pointer-events: none;
+    }
+
+    .logo-card {
         background: #0d1117;
         border: 1px solid #1e2a38;
-        border-radius: 12px;
-        padding: 40px;
-        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        border-radius: 20px;
+        padding: 60px 80px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 28px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 0 80px rgba(192,57,43,0.15), 0 0 40px rgba(0,0,0,0.6);
+        max-width: 600px;
+        width: 100%;
+        z-index: 2;
     }
 
-    /* LOGO */
-    .logo {
+    .logo-card::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(ellipse at 50% 0%, rgba(200,40,40,0.08) 0%, transparent 60%);
+        pointer-events: none;
+    }
+
+    .corner {
+        position: absolute;
+        width: 18px;
+        height: 18px;
+        z-index: 3;
+    }
+
+    .corner::before,
+    .corner::after {
+        content: '';
+        position: absolute;
+        background: #c0392b;
+    }
+
+    .corner::before {
+        width: 100%;
+        height: 2px;
+    }
+
+    .corner::after {
+        width: 2px;
+        height: 100%;
+    }
+
+    .corner.tl { top: 16px; left: 16px; }
+    .corner.tr { top: 16px; right: 16px; transform: scaleX(-1); }
+    .corner.bl { bottom: 16px; left: 16px; transform: scaleY(-1); }
+    .corner.br { bottom: 16px; right: 16px; transform: scale(-1); }
+
+    .icon-wrap {
+        position: relative;
+        width: 120px;
+        height: 120px;
+        z-index: 2;
+    }
+
+    .icon-wrap svg {
+        width: 100%;
+        height: 100%;
+        animation: pulse-glow 3s ease-in-out infinite;
+    }
+
+    @@keyframes pulse-glow {
+        0%, 100% { filter: drop-shadow(0 0 8px rgba(192,57,43,0.5)); }
+        50% { filter: drop-shadow(0 0 22px rgba(192,57,43,0.85)); }
+    }
+
+    .orbit-ring {
+        position: absolute;
+        inset: -10px;
+        border-radius: 50%;
+        border: 1px solid rgba(192,57,43,0.3);
+        animation: spin 12s linear infinite;
+    }
+
+    .orbit-ring::before {
+        content: '';
+        position: absolute;
+        width: 7px;
+        height: 7px;
+        background: #c0392b;
+        border-radius: 50%;
+        top: 8px;
+        left: 50%;
+        transform: translateX(-50%);
+        box-shadow: 0 0 8px #c0392b;
+    }
+
+    @@keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    .scan-line {
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, rgba(192,57,43,0.7), transparent);
+        top: 0;
+        animation: scan 2.8s ease-in-out infinite;
+        pointer-events: none;
+        z-index: 4;
+    }
+
+    @@keyframes scan {
+        0% { top: 0; opacity: 0; }
+        10% { opacity: 1; }
+        90% { opacity: 1; }
+        100% { top: 100%; opacity: 0; }
+    }
+
+    .wordmark {
         text-align: center;
-        margin-bottom: 30px;
+        line-height: 1;
+        z-index: 2;
     }
 
-    .logo-si {
-        font-size: 36px;
+    .wordmark .acronym {
+        font-family: 'Rajdhani', sans-serif;
         font-weight: 700;
-        color: #c0392b;
-    }
-
-    .logo-ws {
-        font-size: 36px;
-        font-weight: 700;
+        font-size: 52px;
+        letter-spacing: 6px;
         color: #f0f4f8;
-    }
-
-    .logo-subtitle {
-        font-family: 'Share Tech Mono', monospace;
-        color: #4a6170;
-        font-size: 11px;
-        letter-spacing: 2px;
-        text-align: center;
-    }
-
-    /* TITLE */
-    .title-section {
-        text-align: center;
-        margin-bottom: 30px;
-    }
-
-    .title-main {
-        color: #c0392b;
-        font-size: 28px;
-        letter-spacing: 4px;
-        margin-bottom: 8px;
-    }
-
-    .title-sub {
-        color: #4a6170;
-        font-size: 12px;
-        font-family: 'Share Tech Mono', monospace;
-    }
-
-    /* INPUT GROUPS */
-    .input-group {
-        margin-bottom: 20px;
-    }
-
-        .input-group label {
-            display: block;
-            color: #4a6170;
-            font-size: 12px;
-            margin-bottom: 8px;
-            font-family: 'Share Tech Mono', monospace;
-        }
-
-    .input-wrapper {
+        display: block;
         position: relative;
     }
 
-    .form-input {
-        width: 100%;
-        padding: 14px 15px;
-        background: #111827;
-        border: 1px solid #1e2a38;
-        border-radius: 6px;
-        color: #f0f4f8;
-        font-family: 'Share Tech Mono', monospace;
-        font-size: 14px;
+    .wordmark .acronym span.hi {
+        color: #c0392b;
     }
 
-        .form-input:focus {
-            outline: none;
-            border-color: #c0392b;
-        }
-
-    /* PASSWORD TOGGLE */
-    .password-toggle {
-        position: absolute;
-        right: 15px;
-        top: 50%;
-        transform: translateY(-50%);
+    .wordmark .full-name {
+        font-family: 'Share Tech Mono', monospace;
+        font-size: 11px;
+        letter-spacing: 3.5px;
         color: #4a6170;
-        cursor: pointer;
-        font-size: 12px;
-        font-family: 'Share Tech Mono', monospace;
+        text-transform: uppercase;
+        display: block;
+        margin-top: 8px;
     }
 
-    /* OPTIONS ROW */
-    .options-row {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin: 20px 0;
-    }
-
-    .remember-checkbox {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        color: #4a6170;
-        font-size: 12px;
-        font-family: 'Share Tech Mono', monospace;
-    }
-
-    .forgot-link {
-        color: #4a6170;
-        text-decoration: none;
-        font-size: 12px;
-        font-family: 'Share Tech Mono', monospace;
-    }
-
-        .forgot-link:hover {
-            color: #c0392b;
-        }
-
-    /* SUBMIT BUTTON */
-    .submit-btn {
-        width: 100%;
-        padding: 16px;
-        background: #c0392b;
-        border: none;
-        border-radius: 6px;
-        color: white;
-        font-weight: 600;
-        letter-spacing: 3px;
-        cursor: pointer;
-        font-family: 'Share Tech Mono', monospace;
-        font-size: 15px;
-        margin-bottom: 20px;
-    }
-
-        .submit-btn:hover {
-            background: #a93226;
-            box-shadow: 0 0 20px rgba(192, 57, 43, 0.5);
-        }
-
-    /* DIVIDER */
     .divider {
+        width: 100%;
         display: flex;
         align-items: center;
-        gap: 15px;
-        margin: 25px 0;
+        gap: 12px;
+        margin: -8px 0;
+        z-index: 2;
     }
 
     .divider-line {
         flex: 1;
         height: 1px;
-        background: linear-gradient(90deg, transparent, #c0392b, transparent);
+        background: linear-gradient(90deg, transparent, #1e2a38);
     }
 
-    .divider-text {
-        color: #4a6170;
-        font-size: 12px;
+    .divider-line.r {
+        background: linear-gradient(90deg, #1e2a38, transparent);
+    }
+
+    .divider-dot {
+        width: 5px;
+        height: 5px;
+        background: #c0392b;
+        border-radius: 50%;
+        box-shadow: 0 0 8px #c0392b;
+    }
+
+    .tagline {
         font-family: 'Share Tech Mono', monospace;
+        font-size: 11px;
+        color: #3a5060;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        z-index: 2;
     }
 
-    /* ALTERNATIVE LOGIN */
-    .alt-login-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 15px;
-        margin-bottom: 20px;
-    }
-
-    .alt-btn {
-        padding: 12px;
-        background: transparent;
-        border: 1px solid #1e2a38;
-        border-radius: 6px;
-        color: #4a6170;
-        font-family: 'Share Tech Mono', monospace;
-        cursor: pointer;
-    }
-
-        .alt-btn:hover {
-            border-color: #c0392b;
-            color: #c0392b;
-        }
-
-    /* SIGNUP SECTION */
-    .signup-section {
-        text-align: center;
-        margin-top: 20px;
-        padding-top: 20px;
-        border-top: 1px solid #1e2a38;
-    }
-
-    .signup-text {
-        color: #4a6170;
-        font-size: 13px;
-        font-family: 'Share Tech Mono', monospace;
-    }
-
-    .signup-link {
+    .tagline em {
         color: #c0392b;
-        text-decoration: none;
-        font-size: 13px;
-        font-family: 'Share Tech Mono', monospace;
-        margin-left: 5px;
+        font-style: normal;
     }
 
-    /* FOOTER */
-    .card-footer {
-        margin-top: 25px;
-        text-align: center;
+    /* Responsive Design */
+    @@media (max-width: 1200px) {
+        .logo-card {
+            padding: 40px 50px;
+        }
+        
+        .wordmark .acronym {
+            font-size: 42px;
+        }
     }
 
-    .status-indicator {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
-        margin-bottom: 15px;
+    @@media (max-width: 992px) {
+        .login-container {
+            flex-direction: column;
+            position: relative;
+        }
+        
+        .login-form-container,
+        .logo-container {
+            flex: none;
+            width: 100%;
+            height: auto;
+            min-height: 50vh;
+        }
+        
+        .logo-container {
+            display: none;
+        }
+        
+        .mobile-logo {
+            display: flex;
+        }
+        
+        .login-form-wrapper {
+            max-width: 500px;
+        }
     }
 
-    .pulse-dot {
+    @@media (max-width: 576px) {
+        .login-form-wrapper {
+            padding: 20px;
+        }
+        
+        .form-header h2 {
+            font-size: 28px;
+        }
+        
+        .form-options {
+            flex-direction: column;
+            gap: 15px;
+            align-items: flex-start;
+        }
+        
+        .login-btn {
+            padding: 14px;
+        }
+    }
+
+    ::-webkit-scrollbar {
         width: 8px;
         height: 8px;
-        background: #00ff00;
-        border-radius: 50%;
-        animation: pulse 2s infinite;
     }
 
-     pulse {
-        0% {
-            box-shadow: 0 0 0 0 rgba(0, 255, 0, 0.7);
-        }
-
-        70% {
-            box-shadow: 0 0 0 10px rgba(0, 255, 0, 0);
-        }
-
-        100% {
-            box-shadow: 0 0 0 0 rgba(0, 255, 0, 0);
-        }
+    ::-webkit-scrollbar-track {
+        background: #1a2634;
     }
 
-    .status-text {
-        color: #4a6170;
-        font-size: 10px;
-        font-family: 'Share Tech Mono', monospace;
+    ::-webkit-scrollbar-thumb {
+        background: #c0392b;
+        border-radius: 4px;
     }
 
-    .security-badges {
-        display: flex;
-        justify-content: center;
-        gap: 20px;
-    }
-
-    .badge {
-        color: #2a3745;
-        font-size: 10px;
-        font-family: 'Share Tech Mono', monospace;
-    }
-
-    /* ERROR MESSAGE */
-    .error-message {
-        background: rgba(192, 57, 43, 0.1);
-        border: 1px solid #c0392b;
-        border-radius: 6px;
-        padding: 12px;
-        margin-bottom: 20px;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-
-    .error-text {
-        color: #c0392b;
-        font-size: 13px;
-        font-family: 'Share Tech Mono', monospace;
-    }
-
-    /* RESPONSIVE */
-    @@media (max-width: 480px) {
-        .login-card {
-            padding: 25px;
-        }
-
-        .options-row {
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 10px;
-        }
-
-        .alt-login-grid {
-            grid-template-columns: 1fr;
-        }
-
-        .security-badges {
-            flex-direction: column;
-            gap: 8px;
-        }
+    ::-webkit-scrollbar-thumb:hover {
+        background: #a0332a;
     }
 </style>
 
+<div class="login-container">
+    <!-- Left Side - Login Form -->
+    <div class="login-form-container">
+        <div class="login-form-wrapper">
+            <!-- Small Logo for Mobile -->
+            <div class="mobile-logo">
+                <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M60 12 L100 28 L100 62 C100 84 80 100 60 108 C40 100 20 84 20 62 L20 28 Z"
+                          fill="#0d1117" stroke="#c0392b" stroke-width="2.5"/>
+                    <path d="M60 20 L92 33 L92 62 C92 80 75 94 60 101 C45 94 28 80 28 62 L28 33 Z"
+                          fill="none" stroke="#1e2a38" stroke-width="1"/>
+                    <rect x="50" y="32" width="20" height="14" rx="3" fill="#c0392b"/>
+                    <text x="60" y="42" text-anchor="middle" font-family="monospace" font-size="7" fill="white" font-weight="bold">!</text>
+                    <line x1="60" y1="46" x2="60" y2="56" stroke="#4a6170" stroke-width="1.5" stroke-dasharray="2,1"/>
+                    <polygon points="57,55 63,55 60,59" fill="#4a6170"/>
+                    <circle cx="60" cy="66" r="8" fill="none" stroke="#e67e22" stroke-width="2"/>
+                    <line x1="57" y1="66" x2="63" y2="66" stroke="#e67e22" stroke-width="1.5"/>
+                    <line x1="60" y1="63" x2="60" y2="69" stroke="#e67e22" stroke-width="1.5"/>
+                    <line x1="52" y1="66" x2="44" y2="78" stroke="#4a6170" stroke-width="1.5" stroke-dasharray="2,1"/>
+                    <line x1="68" y1="66" x2="76" y2="78" stroke="#4a6170" stroke-width="1.5" stroke-dasharray="2,1"/>
+                    <rect x="37" y="78" width="14" height="10" rx="2" fill="#1a7a4a"/>
+                    <text x="44" y="85.5" text-anchor="middle" font-family="monospace" font-size="6" fill="white">✓</text>
+                    <rect x="69" y="78" width="14" height="10" rx="2" fill="#8b3a3a"/>
+                    <text x="76" y="85.5" text-anchor="middle" font-family="monospace" font-size="6" fill="white">↑</text>
+                </svg>
+                <span class="mobile-logo-text"><span class="hi">SI</span>WS</span>
+            </div>
+
+            <div class="form-header">
+                <h2>Welcome Back</h2>
+                <p>Sign in to access Security Incident Workflow System</p>
+            </div>
+
+            @if (!string.IsNullOrEmpty(ErrorMessage))
+            {
+                <div class="alert alert-@(ErrorMessageType)">
+                    @ErrorMessage
+                </div>
+            }
+
+          <EditForm Model="@loginModel" OnValidSubmit="@HandleLogin" FormName="loginForm1">
+    <DataAnnotationsValidator />
+    <ValidationSummary class="alert alert-danger" />
+
+                <!-- Role Dropdown - FIXED with proper value binding -->
+               <div class="form-group">
+    <label for="role">Login as</label>
+    <InputSelect id="role" class="form-control" @bind-Value="loginModel.Role">
+        <option value="User">👤 User</option>
+        <option value="Analyst">📊 Analyst</option>
+        <option value="Admin">⚙️ Admin</option>
+    </InputSelect>
+</div>
+
+                <div class="form-group">
+    <label for="username">Username or Email</label>
+    <InputText id="username" class="form-control"
+           @bind-Value="loginModel.Username"
+           placeholder="Enter your username" />
+</div>
+
+<div class="form-group">
+    <label for="password">Password</label>
+    <InputText id="password" type="password" class="form-control"
+           @bind-Value="loginModel.Password"
+           placeholder="Enter your password" />
+</div>
+
+                <div class="form-options">
+                    <label class="checkbox-container">
+                        <input type="checkbox" @bind="loginModel.RememberMe" />
+                        Remember me
+                    </label>
+                    <a href="/forgot-password" class="forgot-link">Forgot Password?</a>
+                </div>
+
+                <button type="submit" class="login-btn" disabled="@isLoading">
+                    @if (isLoading)
+                    {
+                        <span class="spinner"></span>
+                        <span>Signing in.</span>
+                    }
+                    else
+                    {
+                        <span>🔐 Sign In</span>
+                    }
+                </button>
+
+                <div class="register-link">
+                    Don't have an account? <a href="/register">Create Account</a>
+                </div>
+            </EditForm>
+
+           
+
+            <div class="form-footer">
+                <p>© 2026 Security Incident Workflow System. All rights reserved.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Side - Full Logo -->
+    <div class="logo-container">
+        <div class="logo-card">
+            <div class="corner tl"></div>
+            <div class="corner tr"></div>
+            <div class="corner bl"></div>
+            <div class="corner br"></div>
+            <div class="scan-line"></div>
+
+            <!-- ICON -->
+            <div class="icon-wrap">
+                <div class="orbit-ring"></div>
+                <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M60 12 L100 28 L100 62 C100 84 80 100 60 108 C40 100 20 84 20 62 L20 28 Z"
+                          fill="#0d1117" stroke="#c0392b" stroke-width="2.5"/>
+                    <path d="M60 20 L92 33 L92 62 C92 80 75 94 60 101 C45 94 28 80 28 62 L28 33 Z"
+                          fill="none" stroke="#1e2a38" stroke-width="1"/>
+                    <rect x="50" y="32" width="20" height="14" rx="3" fill="#c0392b"/>
+                    <text x="60" y="42" text-anchor="middle" font-family="monospace" font-size="7" fill="white" font-weight="bold">!</text>
+                    <line x1="60" y1="46" x2="60" y2="56" stroke="#4a6170" stroke-width="1.5" stroke-dasharray="2,1"/>
+                    <polygon points="57,55 63,55 60,59" fill="#4a6170"/>
+                    <circle cx="60" cy="66" r="8" fill="none" stroke="#e67e22" stroke-width="2"/>
+                    <line x1="57" y1="66" x2="63" y2="66" stroke="#e67e22" stroke-width="1.5"/>
+                    <line x1="60" y1="63" x2="60" y2="69" stroke="#e67e22" stroke-width="1.5"/>
+                    <line x1="52" y1="66" x2="44" y2="78" stroke="#4a6170" stroke-width="1.5" stroke-dasharray="2,1"/>
+                    <line x1="68" y1="66" x2="76" y2="78" stroke="#4a6170" stroke-width="1.5" stroke-dasharray="2,1"/>
+                    <rect x="37" y="78" width="14" height="10" rx="2" fill="#1a7a4a"/>
+                    <text x="44" y="85.5" text-anchor="middle" font-family="monospace" font-size="6" fill="white">✓</text>
+                    <rect x="69" y="78" width="14" height="10" rx="2" fill="#8b3a3a"/>
+                    <text x="76" y="85.5" text-anchor="middle" font-family="monospace" font-size="6" fill="white">↑</text>
+                </svg>
+            </div>
+
+            <!-- WORDMARK -->
+            <div class="wordmark">
+                <span class="acronym"><span class="hi">SI</span>WS</span>
+                <span class="full-name">SECURITY INCIDENT WORKFLOW SYSTEM</span>
+            </div>
+
+            <div class="divider">
+                <div class="divider-line"></div>
+                <div class="divider-dot"></div>
+                <div class="divider-line r"></div>
+            </div>
+
+            <div class="tagline">DETECT · TRIAGE · <em>RESOLVE</em> · CONTAIN</div>
+        </div>
+    </div>
+</div>
+
 @code {
-    private class LoginModel
-    {
-        public string Username { get; set; } = string.Empty;
-        public string Password { get; set; } = string.Empty;
-        public bool RememberMe { get; set; } = true;
-    }
-
-    private LoginModel loginModel = new();
-    private bool showError = false;
-    private string errorMessage = "";
+    //private LoginModel loginModel = new();
+    [SupplyParameterFromForm]
+private LoginModel loginModel { get; set; } = new();
     private bool isLoading = false;
-    private bool showPassword = false;
-    private bool isError = false;
+    private string ErrorMessage = string.Empty;
+    private string ErrorMessageType = "danger";
 
-    private async Task HandleValidSubmit()
+    // Check if in development mode
+    private bool IsDevelopment => System.Diagnostics.Debugger.IsAttached;
+
+    private void OnRoleChanged(ChangeEventArgs e)
     {
-        isLoading = true;
-        showError = false;
-        isError = false;
-
-        try
+        var selectedRole = e.Value?.ToString() ?? "User";
+        loginModel.Role = selectedRole;
+        
+        // Optional: Show feedback when role changes
+        Console.WriteLine($"Role changed to: {selectedRole}");
+        
+        // Clear any previous error messages
+        if (!string.IsNullOrEmpty(ErrorMessage))
         {
-            await Task.Delay(1500);
-
-            if (!string.IsNullOrWhiteSpace(loginModel.Username) &&
-                !string.IsNullOrWhiteSpace(loginModel.Password))
-            {
-                NavigationManager.NavigateTo("/");
-            }
-            else
-            {
-                errorMessage = "ERROR: Invalid credentials. Please check your input.";
-                showError = true;
-                isError = true;
-            }
-        }
-        catch (Exception ex)
-        {
-            errorMessage = $"ERROR: {ex.Message}";
-            showError = true;
-            isError = true;
-        }
-        finally
-        {
-            isLoading = false;
+            ErrorMessage = string.Empty;
         }
     }
 
-    private void TogglePassword()
-    {
-        showPassword = !showPassword;
-    }
+  private async Task HandleLogin()
+{
+    isLoading = true;
+    ErrorMessage = string.Empty;
+    
 
-    private async Task HandleSSO()
+    try
     {
-        await JSRuntime.InvokeVoidAsync("alert", "INITIALIZING SSO PROTOCOL...");
-    }
+        await Task.Delay(500);
+        
+        Console.WriteLine($">>> Role at login time: '{loginModel.Role}'");           //added
 
-    private async Task Handle2FA()
-    {
-        await JSRuntime.InvokeVoidAsync("alert", "REQUESTING 2FA CODE...\nCheck your authenticator app.");
+
+        // Direct navigation (no manual validation)
+        if (loginModel.Role == "Admin")
+            Navigation.NavigateTo("/admin");
+        else if (loginModel.Role == "Analyst")
+            Navigation.NavigateTo("/analyst");
+        else
+            Navigation.NavigateTo("/user");
     }
+    finally
+    {
+        isLoading = false;
+    }
+}
+
+    
+
+private class LoginModel
+{
+    [Required(ErrorMessage = "Username is required")]
+    public string Username { get; set; } = "abc@abc.com";
+
+    [Required(ErrorMessage = "Password is required")]
+    public string Password { get; set; } = "123456";
+
+    public bool RememberMe { get; set; }
+    [Required]                                                            //added
+    public string Role { get; set; } = "Analyst";
+}
+   
 }

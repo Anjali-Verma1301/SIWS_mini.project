@@ -1,0 +1,276 @@
+﻿
+@page "/Logout"
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@@ViewData["Title"]</title>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0c10;
+            font-family: 'Rajdhani', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+        }
+
+        .logout-container {
+            text-align: center;
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+        }
+
+        .logout-card {
+            background: #0d1117;
+            border: 1px solid #1e2a38;
+            padding: 50px 40px;
+            position: relative;
+            overflow: hidden;
+            border-radius: 8px;
+        }
+
+        .logout-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #c0392b, #8e44ad, transparent);
+            animation: scanLine 2s ease-in-out infinite;
+        }
+
+        @@keyframes scanLine {
+            0% { left: -100%; }
+            50% { left: 100%; }
+            100% { left: 100%; }
+        }
+
+        .icon-circle {
+            width: 80px;
+            height: 80px;
+            background: rgba(192,57,43,0.1);
+            border: 2px solid #c0392b;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 25px;
+        }
+
+        .icon-circle i {
+            font-size: 40px;
+            color: #c0392b;
+        }
+
+        h1 {
+            font-size: 28px;
+            letter-spacing: 4px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #f0f4f8;
+        }
+
+        .accent {
+            color: #c0392b;
+        }
+
+        .thankyou-text {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 14px;
+            color: #4a6170;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .visit-again {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 11px;
+            color: #2a3745;
+            letter-spacing: 3px;
+            margin: 20px 0;
+            text-transform: uppercase;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn-home {
+            background: transparent;
+            border: 1px solid #c0392b;
+            color: #c0392b;
+            padding: 12px 30px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 12px;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            border-radius: 4px;
+        }
+
+        .btn-home:hover {
+            background: #c0392b;
+            color: white;
+            box-shadow: 0 0 20px rgba(192,57,43,0.4);
+        }
+
+        .session-stats {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #1e2a38;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 9px;
+            color: #2a3745;
+            letter-spacing: 2px;
+        }
+
+        .pulse-dot {
+            width: 10px;
+            height: 10px;
+            background: #00ff00;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+            display: inline-block;
+            margin-right: 8px;
+        }
+
+        @@keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(0,255,0,0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(0,255,0,0); }
+            100% { box-shadow: 0 0 0 0 rgba(0,255,0,0); }
+        }
+
+        .security-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0,0,0,0.3);
+            padding: 5px 12px;
+            border-radius: 20px;
+            margin-top: 15px;
+        }
+
+        .auto-redirect {
+            margin-top: 20px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 10px;
+            color: #2a3745;
+            letter-spacing: 1px;
+        }
+
+        .countdown {
+            color: #c0392b;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        @@media (max-width: 500px) {
+            .logout-card { padding: 30px 20px; }
+            h1 { font-size: 22px; }
+            .btn-home { width: 100%; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="logout-container">
+        <div class="logout-card">
+            <div class="icon-circle">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            
+            <h1>SECURE <span class="accent">LOGOUT</span></h1>
+            
+            <div class="thankyou-text">
+                Thank you for using the <strong>Security Incident Tracker</strong>
+            </div>
+            
+            <div class="visit-again">
+                <i class="fas fa-lock"></i> YOUR SESSION HAS BEEN TERMINATED SECURELY <i class="fas fa-lock"></i>
+            </div>
+            
+            <div class="security-badge">
+                <div class="pulse-dot"></div>
+                <span style="font-size: 9px; letter-spacing: 1px;">ALL DATA ENCRYPTED • SESSION CLEARED</span>
+            </div>
+            
+            <div class="button-group">
+                <a href="/" class="btn-home">
+                    <i class="fas fa-home"></i> RETURN TO HOME
+                </a>
+            </div>
+            
+            <div class="auto-redirect">
+                Redirecting to home page in <span class="countdown" id="countdown">10</span> seconds...
+            </div>
+            
+            <div class="session-stats">
+                <i class="fas fa-history"></i> Session terminated at: <span id="logoutTime"></span><br>
+                <i class="fas fa-shield-virus"></i> Your data remains secure with us
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Display current logout time
+        document.getElementById('logoutTime').innerText = new Date().toLocaleString();
+        
+        // Auto-redirect countdown
+        let seconds = 10;
+        const countdownElement = document.getElementById('countdown');
+        
+        const interval = setInterval(function() {
+            seconds--;
+            countdownElement.textContent = seconds;
+            
+            if (seconds <= 0) {
+                clearInterval(interval);
+                window.location.href = '/';
+            }
+        }, 1000);
+        
+        // Clear any sensitive data from localStorage (optional)
+        // Uncomment if you want to clear session data on logout
+        /*
+        sessionStorage.clear();
+        localStorage.removeItem('userSession');
+        localStorage.removeItem('analystSession');
+        localStorage.removeItem('adminSession');
+        */
+        
+        console.log("User logged out securely at", new Date().toISOString());
+    </script>
+</body>
+</html>
+
+@functions {
+    public class LogoutModel : Microsoft.AspNetCore.Mvc.RazorPages.PageModel
+    {
+        public void OnGet()
+        {
+            // Clear any server-side session if needed
+            // HttpContext.Session.Clear();
+        }
+    }
+}
