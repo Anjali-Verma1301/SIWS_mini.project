@@ -623,6 +623,8 @@
     const STORAGE_KEY = 'securityIncidents_redblack';
     const USERS_KEY = 'securitySystemUsers';
     const AUDIT_KEY = 'securityAuditLogs';
+    // Add this at the top of admin dashboard script
+const ANALYST_EMAIL = "security.analyst@sec-lab.com";                      ///added
     
     let incidents = [];
     let users = [];
@@ -878,6 +880,49 @@
             window.location.href = '/Logout';
         }
     }
+    function assignAnalystToIncident() {                                                          /////////added
+    const incId = document.getElementById('assignIncidentSelect').value;
+    const analystEmail = document.getElementById('assignAnalystSelect').value;
+    if (!incId || !analystEmail) { 
+        showToast("Select both incident and analyst"); 
+        return; 
+    }
+    const incident = incidents.find(i => i.id === incId);
+    if (incident) {
+        incident.assignedTo = analystEmail;
+        incident.assignedDate = new Date().toISOString();
+        incident.status = "In Progress";
+        incident.workflowStage = "Triage";
+        
+        // Add timeline entry
+        if (!incident.timeline) incident.timeline = [];
+        incident.timeline.push({ 
+            date: new Date().toISOString(), 
+            message: `Assigned to analyst ${analystEmail} for investigation`, 
+            type: "update" 
+        });
+        
+        // Save to localStorage
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(incidents));
+        
+        // Add audit log
+        addAuditLog("Admin", "Assigned Analyst", `${incId} → ${analystEmail}`);
+        
+        // Refresh all displays
+        refreshData();
+        showToast(`Assigned ${incId} to ${analystEmail}`);
+    }
+}
+function ensureIncidentFields(incident) {                                                ////added
+    if (!incident.timeline) incident.timeline = [];
+    if (!incident.analystNotes) incident.analystNotes = [];
+    if (!incident.containmentActions) incident.containmentActions = [];
+    if (!incident.assignedDate && incident.assignedTo) {
+        incident.assignedDate = new Date().toISOString();
+    }
+    if (!incident.workflowStage) incident.workflowStage = "Triage";
+    return incident;
+}
 </script>
 </body>
 </html>

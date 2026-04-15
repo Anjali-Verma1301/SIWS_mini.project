@@ -1,4 +1,4 @@
-﻿@page "/register"
+﻿@*@page "/register"
 @using Microsoft.AspNetCore.Components.Forms
 @using System.ComponentModel.DataAnnotations
 @inject NavigationManager NavigationManager
@@ -837,5 +837,764 @@
     private async Task HandleGitHubSignup()
     {
         await JSRuntime.InvokeVoidAsync("alert", "INITIALIZING GITHUB AUTH...");
+    }
+}
+*@
+@page "/register"
+@using Microsoft.AspNetCore.Components.Forms
+@using System.ComponentModel.DataAnnotations
+@inject NavigationManager NavigationManager
+@inject IJSRuntime JSRuntime
+
+<!-- Main Container with Flexbox for Centering -->
+<div class="signup-wrapper">
+    <!-- Animated Background Elements -->
+    <div class="grid-background"></div>
+    <div class="scanning-line"></div>
+
+    <!-- Signup Card - Centered -->
+    <div class="signup-card">
+        <!-- Card Header with Logo -->
+        <div class="card-header">
+            <div class="logo">
+                <span class="logo-si">SI</span><span class="logo-ws">WS</span>
+            </div>
+            <div class="logo-subtitle">SECURITY INCIDENT WORKFLOW SYSTEM</div>
+        </div>
+
+        <!-- Card Body -->
+        <div class="card-body">
+            <!-- Title Section -->
+            <div class="title-section">
+                <h2 class="title-main">REGISTRATION</h2>
+                <p class="title-sub">CREATE NEW ACCOUNT</p>
+            </div>
+
+            <!-- Error Message -->
+            @if (showError)
+            {
+                <div class="error-message">
+                    <span class="error-icon">⚠️</span>
+                    <span class="error-text">@errorMessage</span>
+                </div>
+            }
+
+            <!-- Success Message -->
+            @if (showSuccess)
+            {
+                <div class="success-message">
+                    <span class="success-icon">✓</span>
+                    <span class="success-text">@successMessage</span>
+                </div>
+            }
+
+            <!-- Signup Form -->
+            <EditForm Model="@signupModel" OnValidSubmit="@HandleValidSubmit">
+                <!-- Email Field -->
+                <div class="input-group">
+                    <label for="email">EMAIL ADDRESS</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">📧</span>
+                        <input @bind="signupModel.Email"
+                               id="email"
+                               type="email"
+                               placeholder="Enter your email"
+                               class="form-input" />
+                    </div>
+                </div>
+
+                <!-- Username Field -->
+                <div class="input-group">
+                    <label for="username">USERNAME</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">👤</span>
+                        <input @bind="signupModel.Username"
+                               id="username"
+                               placeholder="Choose a username"
+                               class="form-input" />
+                    </div>
+                </div>
+
+                <!-- Password Field -->
+                <div class="input-group">
+                    <label for="password">PASSWORD</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">🔒</span>
+                        <input @bind="signupModel.Password"
+                               id="password"
+                               type="@(showPassword ? "text" : "password")"
+                               placeholder="Create a password"
+                               class="form-input" />
+                        <span class="password-toggle" @onclick="TogglePassword">
+                            @(showPassword ? "HIDE" : "SHOW")
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Confirm Password Field -->
+                <div class="input-group">
+                    <label for="confirmPassword">CONFIRM PASSWORD</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">🔐</span>
+                        <input @bind="signupModel.ConfirmPassword"
+                               id="confirmPassword"
+                               type="@(showConfirmPassword ? "text" : "password")"
+                               placeholder="Confirm your password"
+                               class="form-input" />
+                        <span class="password-toggle" @onclick="ToggleConfirmPassword">
+                            @(showConfirmPassword ? "HIDE" : "SHOW")
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Password Match Indicator -->
+                @if (!string.IsNullOrEmpty(signupModel.ConfirmPassword))
+                {
+                    <div class="password-match @(PasswordsMatch ? "match" : "no-match")">
+                        @(PasswordsMatch ? "✓ PASSWORDS MATCH" : "✗ PASSWORDS DO NOT MATCH")
+                    </div>
+                }
+
+                <!-- Terms and Conditions -->
+                <div class="terms-section">
+                    <label class="terms-checkbox">
+                        <input type="checkbox" @bind="signupModel.AcceptTerms" />
+                        <span class="checkbox-text">I accept the Terms of Service and Privacy Policy</span>
+                    </label>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="submit-btn" disabled="@isLoading">
+                    @if (isLoading)
+                    {
+                        <span class="loading-spinner"></span>
+                        <span>CREATING ACCOUNT...</span>
+                    }
+                    else
+                    {
+                        <span>CREATE ACCOUNT</span>
+                    }
+                </button>
+            </EditForm>
+
+            <!-- Login Link -->
+            <div class="login-section">
+                <span class="login-text">ALREADY HAVE AN ACCOUNT?</span>
+                <a href="/login" class="login-link">LOGIN →</a>
+            </div>
+        </div>
+
+        <!-- Card Footer -->
+        <div class="card-footer">
+            <div class="status-indicator">
+                <span class="pulse-dot"></span>
+                <span class="status-text">SYSTEM: OPERATIONAL | ENCRYPTION: AES-256</span>
+            </div>
+            <div class="security-badges">
+                <span class="badge">🔒 SECURE REGISTRATION</span>
+                <span class="badge">⚡ 24/7 MONITORING</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* FONT IMPORTS */
+    @@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Share+Tech+Mono&display=swap');
+
+    /* RESET STYLES */
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    /* ENSURE FULL HEIGHT */
+    html, body {
+        height: 100%;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        background: #0a0c10;
+    }
+
+    body {
+        background: #0a0c10;
+        font-family: 'Rajdhani', sans-serif;
+        min-height: 100vh;
+    }
+
+    /* SIGNUP WRAPPER */
+    .signup-wrapper {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #0a0c10;
+        padding: 20px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    /* Animated Background Elements */
+    .grid-background {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-image: linear-gradient(rgba(192, 57, 43, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(192, 57, 43, 0.03) 1px, transparent 1px);
+        background-size: 50px 50px;
+        animation: gridMove 20s linear infinite;
+        z-index: 1;
+    }
+
+    @@keyframes gridMove {
+        0% {
+            transform: translate(0, 0);
+        }
+
+        100% {
+            transform: translate(50px, 50px);
+        }
+    }
+
+    .scanning-line {
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, #c0392b, transparent);
+        animation: scan 8s ease-in-out infinite;
+        z-index: 2;
+    }
+
+    @@keyframes scan {
+        0% {
+            top: 0;
+            opacity: 0;
+        }
+
+        10% {
+            opacity: 1;
+        }
+
+        90% {
+            opacity: 1;
+        }
+
+        100% {
+            top: 100%;
+            opacity: 0;
+        }
+    }
+
+    /* SIGNUP CARD */
+    .signup-card {
+        width: 100%;
+        max-width: 500px;
+        background: #0d1117;
+        border: 1px solid #1e2a38;
+        border-radius: 12px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        position: relative;
+        z-index: 10;
+        animation: cardAppear 0.5s ease-out;
+        overflow: hidden;
+    }
+
+    @@keyframes cardAppear {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Card Header */
+    .card-header {
+        text-align: center;
+        padding: 30px 30px 20px;
+        border-bottom: 1px solid #1e2a38;
+    }
+
+    .logo {
+        margin-bottom: 8px;
+    }
+
+    .logo-si {
+        font-size: 36px;
+        font-weight: 700;
+        letter-spacing: 4px;
+        color: #c0392b;
+    }
+
+    .logo-ws {
+        font-size: 36px;
+        font-weight: 700;
+        letter-spacing: 4px;
+        color: #f0f4f8;
+    }
+
+    .logo-subtitle {
+        font-family: 'Share Tech Mono', monospace;
+        color: #4a6170;
+        font-size: 11px;
+        letter-spacing: 2px;
+    }
+
+    /* Card Body */
+    .card-body {
+        padding: 30px;
+    }
+
+    /* Title Section */
+    .title-section {
+        text-align: center;
+        margin-bottom: 25px;
+    }
+
+    .title-main {
+        color: #c0392b;
+        font-size: 28px;
+        letter-spacing: 4px;
+        margin-bottom: 8px;
+        font-weight: 600;
+    }
+
+    .title-sub {
+        color: #4a6170;
+        font-size: 12px;
+        font-family: 'Share Tech Mono', monospace;
+        letter-spacing: 2px;
+    }
+
+    /* Error Message */
+    .error-message {
+        background: rgba(192, 57, 43, 0.1);
+        border: 1px solid #c0392b;
+        border-radius: 6px;
+        padding: 12px 15px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .error-icon {
+        color: #c0392b;
+        font-size: 18px;
+    }
+
+    .error-text {
+        color: #c0392b;
+        font-size: 13px;
+        font-family: 'Share Tech Mono', monospace;
+    }
+
+    /* Success Message */
+    .success-message {
+        background: rgba(46, 204, 113, 0.1);
+        border: 1px solid #2ecc71;
+        border-radius: 6px;
+        padding: 12px 15px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .success-icon {
+        color: #2ecc71;
+        font-size: 18px;
+    }
+
+    .success-text {
+        color: #2ecc71;
+        font-size: 13px;
+        font-family: 'Share Tech Mono', monospace;
+    }
+
+    /* Input Groups */
+    .input-group {
+        margin-bottom: 20px;
+    }
+
+        .input-group label {
+            display: block;
+            color: #4a6170;
+            font-size: 12px;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+    .input-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    .input-icon {
+        position: absolute;
+        left: 15px;
+        color: #4a6170;
+        font-size: 16px;
+        z-index: 2;
+    }
+
+    .form-input {
+        width: 100%;
+        padding: 14px 15px 14px 45px;
+        background: #111827;
+        border: 1px solid #1e2a38;
+        border-radius: 6px;
+        color: #f0f4f8;
+        font-family: 'Share Tech Mono', monospace;
+        font-size: 14px;
+        transition: all 0.3s;
+    }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #c0392b;
+            box-shadow: 0 0 0 3px rgba(192, 57, 43, 0.2);
+        }
+
+        .form-input::placeholder {
+            color: #2a3745;
+            font-size: 12px;
+        }
+
+    /* Password Toggle */
+    .password-toggle {
+        position: absolute;
+        right: 15px;
+        color: #4a6170;
+        cursor: pointer;
+        font-size: 12px;
+        font-family: 'Share Tech Mono', monospace;
+        transition: 0.3s;
+        z-index: 2;
+        padding: 4px 8px;
+        background: #1a2533;
+        border-radius: 4px;
+    }
+
+        .password-toggle:hover {
+            color: #c0392b;
+            background: #253544;
+        }
+
+    /* Password Match Indicator */
+    .password-match {
+        text-align: center;
+        font-size: 12px;
+        font-family: 'Share Tech Mono', monospace;
+        margin: -10px 0 15px 0;
+        padding: 5px;
+        border-radius: 4px;
+    }
+
+        .password-match.match {
+            color: #2ecc71;
+            background: rgba(46, 204, 113, 0.1);
+            border: 1px solid #2ecc71;
+        }
+
+        .password-match.no-match {
+            color: #c0392b;
+            background: rgba(192, 57, 43, 0.1);
+            border: 1px solid #c0392b;
+        }
+
+    /* Terms Section */
+    .terms-section {
+        margin: 20px 0;
+    }
+
+    .terms-checkbox {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+        color: #4a6170;
+        font-size: 12px;
+        font-family: 'Share Tech Mono', monospace;
+    }
+
+        .terms-checkbox input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            background: #111827;
+            border: 1px solid #1e2a38;
+            border-radius: 3px;
+            cursor: pointer;
+            accent-color: #c0392b;
+        }
+
+    /* Submit Button */
+    .submit-btn {
+        width: 100%;
+        padding: 16px;
+        background: #c0392b;
+        border: none;
+        border-radius: 6px;
+        color: white;
+        font-weight: 600;
+        letter-spacing: 3px;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-family: 'Share Tech Mono', monospace;
+        font-size: 15px;
+        text-transform: uppercase;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+
+        .submit-btn:hover:not(:disabled) {
+            background: #a93226;
+            box-shadow: 0 0 25px rgba(192, 57, 43, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: #4a6170;
+        }
+
+    /* Loading Spinner */
+    .loading-spinner {
+        width: 18px;
+        height: 18px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-top-color: white;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+        display: inline-block;
+    }
+
+    @@keyframes spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    /* Login Section */
+    .login-section {
+        text-align: center;
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid #1e2a38;
+    }
+
+    .login-text {
+        color: #4a6170;
+        font-size: 13px;
+        font-family: 'Share Tech Mono', monospace;
+        margin-right: 5px;
+    }
+
+    .login-link {
+        color: #c0392b;
+        text-decoration: none;
+        font-size: 13px;
+        font-family: 'Share Tech Mono', monospace;
+        font-weight: 600;
+        transition: 0.3s;
+    }
+
+        .login-link:hover {
+            text-shadow: 0 0 8px rgba(192, 57, 43, 0.5);
+            text-decoration: underline;
+        }
+
+    /* Card Footer */
+    .card-footer {
+        padding: 20px 30px 25px;
+        background: rgba(0, 0, 0, 0.2);
+        border-top: 1px solid #1e2a38;
+    }
+
+    .status-indicator {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin-bottom: 15px;
+    }
+
+    .pulse-dot {
+        width: 8px;
+        height: 8px;
+        background: #00ff00;
+        border-radius: 50%;
+        animation: pulse 2s infinite;
+    }
+
+    @@keyframes pulse {
+        0% {
+            box-shadow: 0 0 0 0 rgba(0, 255, 0, 0.7);
+        }
+
+        70% {
+            box-shadow: 0 0 0 10px rgba(0, 255, 0, 0);
+        }
+
+        100% {
+            box-shadow: 0 0 0 0 rgba(0, 255, 0, 0);
+        }
+    }
+
+    .status-text {
+        color: #4a6170;
+        font-size: 10px;
+        font-family: 'Share Tech Mono', monospace;
+        letter-spacing: 1px;
+    }
+
+    .security-badges {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        flex-wrap: wrap;
+    }
+
+    .badge {
+        color: #2a3745;
+        font-size: 10px;
+        font-family: 'Share Tech Mono', monospace;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    /* Responsive Design */
+    @@media (max-width: 520px) {
+        .signup-card {
+            margin: 10px;
+        }
+
+        .card-header {
+            padding: 25px 20px 15px;
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        .logo-si, .logo-ws {
+            font-size: 28px;
+        }
+
+        .title-main {
+            font-size: 22px;
+        }
+    }
+</style>
+
+@code {
+    private class SignupModel
+    {
+        public string Email { get; set; } = string.Empty;
+        public string Username { get; set; } = string.Empty;
+        public string Password { get; set; } = string.Empty;
+        public string ConfirmPassword { get; set; } = string.Empty;
+        public bool AcceptTerms { get; set; } = false;
+    }
+
+    private SignupModel signupModel = new();
+    private bool showError = false;
+    private bool showSuccess = false;
+    private string errorMessage = "";
+    private string successMessage = "";
+    private bool isLoading = false;
+    private bool showPassword = false;
+    private bool showConfirmPassword = false;
+
+    private bool PasswordsMatch =>
+        !string.IsNullOrEmpty(signupModel.Password) &&
+        signupModel.Password == signupModel.ConfirmPassword;
+
+    private async Task HandleValidSubmit()
+    {
+        // Basic validation
+        if (string.IsNullOrWhiteSpace(signupModel.Email) ||
+            string.IsNullOrWhiteSpace(signupModel.Username) ||
+            string.IsNullOrWhiteSpace(signupModel.Password) ||
+            string.IsNullOrWhiteSpace(signupModel.ConfirmPassword))
+        {
+            errorMessage = "ERROR: All fields are required.";
+            showError = true;
+            showSuccess = false;
+            return;
+        }
+
+        if (!PasswordsMatch)
+        {
+            errorMessage = "ERROR: Passwords do not match.";
+            showError = true;
+            showSuccess = false;
+            return;
+        }
+
+        if (!signupModel.AcceptTerms)
+        {
+            errorMessage = "ERROR: You must accept the terms and conditions.";
+            showError = true;
+            showSuccess = false;
+            return;
+        }
+
+        isLoading = true;
+        showError = false;
+
+        try
+        {
+            // Simulate API call
+            await Task.Delay(2000);
+
+            // Simple validation for demo
+            if (signupModel.Email.Contains("test") || signupModel.Username.Contains("test"))
+            {
+                errorMessage = "ERROR: Email or username already exists.";
+                showError = true;
+            }
+            else
+            {
+                successMessage = "ACCOUNT CREATED SUCCESSFULLY! Redirecting to login...";
+                showSuccess = true;
+
+                // Redirect to login page after 2 seconds
+                await Task.Delay(2000);
+                NavigationManager.NavigateTo("/login");
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"ERROR: {ex.Message}";
+            showError = true;
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void TogglePassword()
+    {
+        showPassword = !showPassword;
+    }
+
+    private void ToggleConfirmPassword()
+    {
+        showConfirmPassword = !showConfirmPassword;
     }
 }

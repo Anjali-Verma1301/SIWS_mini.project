@@ -1,12 +1,13 @@
 ﻿
 @page "/analyst"
 @@model AnalystDashboardModel
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@@ViewData["Title"]</title>
+    <title>Analyst Dashboard</title>
     <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
     <style>
@@ -25,6 +26,7 @@
         .dashboard-root {
             background: #0a0c10;
             color: #f0f4f8;
+            font-family: 'Rajdhani', sans-serif;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
@@ -50,13 +52,17 @@
             font-weight: 700;
             font-family: 'Share Tech Mono', monospace;
         }
-        .logo span { color: #c0392b; }
+
+        .logo span {
+            color: #c0392b;
+        }
+
         .badge-analyst {
-            background: white;
-            padding: 2px 12px;
-            border-radius: 20px;
-            font-size: 9px;
-            margin-left: 12px;
+            font-size: 10px;
+            background: rgba(192,57,43,0.2);
+            padding: 2px 8px;
+            border-radius: 4px;
+            margin-left: 10px;
             letter-spacing: 1px;
         }
 
@@ -73,20 +79,7 @@
             font-family: 'Share Tech Mono', monospace;
             font-size: 12px;
             color: #4a6170;
-        }
-
-        .user-avatar {
-            width: 34px;
-            height: 34px;
-            background: rgba(192,57,43,0.15);
-            border: 1px solid #c0392b;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 13px;
-            color: #c0392b;
-            font-weight: 700;
+            letter-spacing: 1px;
         }
 
         .pulse-dot {
@@ -104,16 +97,34 @@
             100% { box-shadow: 0 0 0 0 rgba(0,255,0,0); }
         }
 
+        .user-avatar {
+            width: 34px;
+            height: 34px;
+            background: rgba(192,57,43,0.15);
+            border: 1px solid #c0392b;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            color: #c0392b;
+            font-weight: 700;
+        }
+
         .btn-logout {
+            padding: 8px 18px;
             background: transparent;
             border: 1px solid #c0392b;
+            border-radius: 4px;
             color: #c0392b;
-            padding: 6px 14px;
             font-family: 'Share Tech Mono', monospace;
             font-size: 11px;
+            letter-spacing: 2px;
             cursor: pointer;
             transition: 0.3s;
+            text-decoration: none;
         }
+
         .btn-logout:hover {
             background: #c0392b;
             color: white;
@@ -128,7 +139,7 @@
 
         /* ===== SIDEBAR ===== */
         .sidebar {
-            width: 240px;
+            width: 260px;
             background: #0d1117;
             border-right: 1px solid #1e2a38;
             padding: 30px 0;
@@ -166,11 +177,20 @@
             transition: 0.2s;
             border-left: 2px solid transparent;
         }
-        .sidebar-item:hover, .sidebar-item.active {
+
+        .sidebar-item:hover,
+        .sidebar-item.active {
             color: #f0f4f8;
             background: rgba(192,57,43,0.06);
             border-left-color: #c0392b;
         }
+
+        .sidebar-item .icon {
+            font-size: 16px;
+            width: 24px;
+            text-align: center;
+        }
+
         .sidebar-badge {
             margin-left: auto;
             background: #c0392b;
@@ -182,26 +202,44 @@
 
         /* ===== MAIN CONTENT ===== */
         .main-content {
-            margin-left: 240px;
+            margin-left: 260px;
             padding: 30px 40px;
             flex: 1;
             min-height: calc(100vh - 65px);
         }
 
-        /* ===== WORKLOAD SUMMARY CARDS ===== */
+        /* Page content containers */
+        .page-content {
+            display: none;
+        }
+
+        .page-content.active-page {
+            display: block;
+        }
+
+        /* ===== WORKLOAD CARDS ===== */
         .workload-row {
             display: grid;
             grid-template-columns: repeat(5, 1fr);
             gap: 16px;
             margin-bottom: 30px;
         }
+
         .workload-card {
             background: #0d1117;
             border: 1px solid #1e2a38;
             padding: 20px;
             position: relative;
+            overflow: hidden;
             transition: 0.3s;
+            cursor: pointer;
         }
+
+        .workload-card:hover {
+            transform: translateY(-2px);
+            border-color: #c0392b;
+        }
+
         .workload-card::before {
             content: '';
             position: absolute;
@@ -210,20 +248,38 @@
             width: 3px;
             height: 100%;
         }
+
         .workload-card.red::before { background: #c0392b; }
         .workload-card.amber::before { background: #e67e22; }
         .workload-card.blue::before { background: #2980b9; }
         .workload-card.green::before { background: #27ae60; }
         .workload-card.purple::before { background: #8e44ad; }
-        .workload-value { font-size: 28px; font-weight: 700; font-family: 'Share Tech Mono', monospace; }
-        .workload-label { font-size: 10px; color: #4a6170; letter-spacing: 2px; font-family: 'Share Tech Mono', monospace; margin-top: 5px; }
+
+        .workload-value {
+            font-size: 32px;
+            font-weight: 700;
+            font-family: 'Share Tech Mono', monospace;
+            margin-bottom: 4px;
+        }
+
+        .workload-card.red .workload-value { color: #c0392b; }
+        .workload-card.amber .workload-value { color: #e67e22; }
+        .workload-card.blue .workload-value { color: #2980b9; }
+        .workload-card.green .workload-value { color: #27ae60; }
+        .workload-card.purple .workload-value { color: #8e44ad; }
+
+        .workload-label {
+            font-size: 11px;
+            color: #4a6170;
+            letter-spacing: 2px;
+            font-family: 'Share Tech Mono', monospace;
+        }
 
         /* ===== GRID ===== */
         .grid-two {
             display: grid;
-            grid-template-columns: 1fr 1.3fr;
+            grid-template-columns: 1fr 1fr;
             gap: 24px;
-            margin-bottom: 30px;
         }
 
         /* ===== CARDS ===== */
@@ -234,184 +290,247 @@
             position: relative;
             overflow: hidden;
         }
-        .card::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 1px;
-            background: linear-gradient(90deg, transparent, #c0392b, transparent);
-            transition: 0.4s;
-        }
-        .card:hover::after { left: 100%; }
+
         .section-heading {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 16px;
-        }
-        .section-heading h2 { font-size: 14px; letter-spacing: 3px; color: #c0392b; font-weight: 600; }
-
-        /* ===== INCIDENT TABLE ===== */
-        .incident-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-family: 'Share Tech Mono', monospace;
-            font-size: 11px;
-        }
-        .incident-table th {
-            padding: 10px 12px;
-            text-align: left;
-            color: #4a6170;
-            letter-spacing: 2px;
-            font-size: 9px;
-            border-bottom: 1px solid #1e2a38;
-            cursor: pointer;
-        }
-        .incident-table th:hover { color: #c0392b; }
-        .incident-table td {
-            padding: 10px 12px;
-            border-bottom: 1px solid #0f1823;
-            color: #f0f4f8;
-        }
-        .incident-table tr:hover td { background: rgba(255,255,255,0.02); cursor: pointer; }
-        .incident-row.selected td { background: rgba(192,57,43,0.1); border-left: 2px solid #c0392b; }
-
-        .badge-status {
-            padding: 3px 10px;
-            border-radius: 3px;
-            font-size: 9px;
-            letter-spacing: 1px;
-        }
-        .badge-Triage { background: rgba(192,57,43,0.15); color: #c0392b; border: 1px solid rgba(192,57,43,0.3); }
-        .badge-Investigation { background: rgba(230,126,34,0.15); color: #e67e22; border: 1px solid rgba(230,126,34,0.3); }
-        .badge-Containment { background: rgba(41,128,185,0.15); color: #2980b9; border: 1px solid rgba(41,128,185,0.3); }
-        .badge-Resolved { background: rgba(39,174,96,0.15); color: #27ae60; border: 1px solid rgba(39,174,96,0.3); }
-
-        .severity-badge {
-            padding: 2px 8px;
-            border-radius: 3px;
-            font-size: 9px;
-        }
-        .sev-critical { background: rgba(142,68,173,0.2); color: #8e44ad; border: 1px solid rgba(142,68,173,0.3); }
-        .sev-high { background: rgba(192,57,43,0.2); color: #c0392b; border: 1px solid rgba(192,57,43,0.3); }
-        .sev-medium { background: rgba(230,126,34,0.2); color: #e67e22; border: 1px solid rgba(230,126,34,0.3); }
-        .sev-low { background: rgba(39,174,96,0.2); color: #27ae60; border: 1px solid rgba(39,174,96,0.3); }
-
-        /* ===== DETAIL VIEW ===== */
-        .detail-section {
             margin-bottom: 20px;
         }
-        .detail-label {
-            font-family: 'Share Tech Mono', monospace;
-            font-size: 9px;
-            color: #4a6170;
-            letter-spacing: 2px;
-            margin-bottom: 6px;
-            text-transform: uppercase;
+
+        .section-heading h2 {
+            font-size: 14px;
+            letter-spacing: 3px;
+            color: #c0392b;
+            font-weight: 600;
         }
-        .detail-value {
-            background: #111827;
-            padding: 12px;
-            font-size: 12px;
-            border-left: 2px solid #c0392b;
-        }
-        .notes-list {
-            max-height: 180px;
-            overflow-y: auto;
-        }
-        .note-item {
-            background: #111827;
-            padding: 10px;
-            margin-bottom: 8px;
-            border-radius: 4px;
-        }
-        .note-meta {
-            font-size: 9px;
-            color: #4a6170;
-            margin-bottom: 4px;
-        }
-        .workflow-buttons {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin: 10px 0;
-        }
-        .workflow-btn {
-            padding: 8px 16px;
-            background: #111827;
+
+        .refresh-btn {
+            background: transparent;
             border: 1px solid #1e2a38;
             color: #4a6170;
+            padding: 6px 14px;
             font-family: 'Share Tech Mono', monospace;
             font-size: 10px;
             cursor: pointer;
             transition: 0.2s;
             border-radius: 4px;
         }
-        .workflow-btn.active {
-            border-color: #c0392b;
-            color: #c0392b;
-            background: rgba(192,57,43,0.1);
-        }
-        .workflow-btn:hover:not(:disabled) { border-color: #c0392b; color: #c0392b; }
-        .workflow-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
-        .escalate-btn {
-            background: rgba(192,57,43,0.2);
+        .refresh-btn:hover {
             border-color: #c0392b;
             color: #c0392b;
         }
-        .escalate-btn:hover { background: #c0392b; color: white; }
 
-        textarea, input {
-            background: #111827;
-            border: 1px solid #1e2a38;
-            color: #f0f4f8;
-            font-family: 'Share Tech Mono', monospace;
-            font-size: 11px;
-            padding: 8px 12px;
+        /* ===== INCIDENT TABLE ===== */
+        .incident-table {
             width: 100%;
-            border-radius: 4px;
-        }
-        textarea:focus, input:focus { outline: none; border-color: #c0392b; }
-
-        .btn-primary {
-            background: #c0392b;
-            border: none;
-            padding: 10px 20px;
-            color: white;
+            border-collapse: collapse;
             font-family: 'Share Tech Mono', monospace;
-            font-size: 11px;
+            font-size: 12px;
+        }
+
+        .incident-table th {
+            padding: 10px 14px;
+            text-align: left;
+            color: #4a6170;
             letter-spacing: 2px;
+            font-size: 9px;
+            border-bottom: 1px solid #1e2a38;
+            text-transform: uppercase;
             cursor: pointer;
-            width: 100%;
-            margin-top: 8px;
-            border-radius: 4px;
         }
-        .btn-primary:hover { background: #a93226; }
+
+        .incident-table th:hover {
+            color: #c0392b;
+        }
+
+        .incident-table td {
+            padding: 12px 14px;
+            border-bottom: 1px solid #0f1823;
+            color: #f0f4f8;
+            font-size: 11px;
+        }
+
+        .incident-row {
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .incident-row:hover td {
+            background: rgba(192,57,43,0.05);
+        }
+
+        .incident-row.selected td {
+            background: rgba(192,57,43,0.1);
+            border-left: 2px solid #c0392b;
+        }
+
+        .severity-badge {
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 9px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .sev-critical { background: rgba(142,68,173,0.15); color: #8e44ad; border: 1px solid rgba(142,68,173,0.3); }
+        .sev-high { background: rgba(192,57,43,0.15); color: #c0392b; border: 1px solid rgba(192,57,43,0.3); }
+        .sev-medium { background: rgba(230,126,34,0.15); color: #e67e22; border: 1px solid rgba(230,126,34,0.3); }
+        .sev-low { background: rgba(39,174,96,0.15); color: #27ae60; border: 1px solid rgba(39,174,96,0.3); }
+
+        .badge-status {
+            padding: 3px 10px;
+            border-radius: 3px;
+            font-size: 9px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .badge-Triage { background: rgba(192,57,43,0.15); color: #c0392b; }
+        .badge-Investigation { background: rgba(230,126,34,0.15); color: #e67e22; }
+        .badge-Containment { background: rgba(41,128,185,0.15); color: #2980b9; }
+        .badge-Resolved { background: rgba(39,174,96,0.15); color: #27ae60; }
 
         .escalation-badge {
             background: #c0392b;
             color: white;
             font-size: 8px;
-            padding: 2px 8px;
-            border-radius: 10px;
+            padding: 2px 6px;
+            border-radius: 3px;
             margin-left: 8px;
         }
 
+        /* ===== DETAIL PANEL ===== */
+        .detail-section {
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #1e2a38;
+        }
+
+        .detail-label {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 9px;
+            color: #4a6170;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .detail-value {
+            font-size: 12px;
+            line-height: 1.6;
+            color: #f0f4f8;
+        }
+
+        .workflow-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .workflow-btn {
+            padding: 6px 14px;
+            background: #111827;
+            border: 1px solid #1e2a38;
+            color: #4a6170;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 10px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: 0.2s;
+        }
+
+        .workflow-btn.active {
+            background: #c0392b;
+            border-color: #c0392b;
+            color: white;
+        }
+
+        .workflow-btn:hover:not(:disabled) {
+            border-color: #c0392b;
+            color: #c0392b;
+        }
+
+        .workflow-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .escalate-btn {
+            background: rgba(192,57,43,0.1);
+            border-color: #c0392b;
+            color: #c0392b;
+        }
+
+        .btn-primary {
+            padding: 8px 16px;
+            background: #c0392b;
+            border: none;
+            color: white;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 11px;
+            cursor: pointer;
+            border-radius: 4px;
+            margin-top: 8px;
+        }
+
+        .btn-primary:hover {
+            background: #a93226;
+        }
+
+        .notes-list {
+            background: #111827;
+            padding: 12px;
+            border-radius: 4px;
+            margin-top: 8px;
+            overflow-y: auto;
+        }
+
+        .note-item {
+            padding: 8px;
+            border-bottom: 1px solid #1e2a38;
+            font-size: 11px;
+        }
+
+        .note-meta {
+            font-size: 9px;
+            color: #4a6170;
+            margin-bottom: 4px;
+        }
+
+        textarea, input {
+            width: 100%;
+            background: #111827;
+            border: 1px solid #1e2a38;
+            color: #f0f4f8;
+            padding: 10px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 11px;
+            border-radius: 4px;
+        }
+
+        textarea:focus, input:focus {
+            outline: none;
+            border-color: #c0392b;
+        }
+
+        /* ===== FOOTER ===== */
         .dash-footer {
             background: #0d1117;
             border-top: 1px solid #1e2a38;
             padding: 12px 8%;
             display: flex;
             justify-content: space-between;
+            align-items: center;
             font-family: 'Share Tech Mono', monospace;
             font-size: 9px;
             color: #2a3745;
-            margin-left: 240px;
+            letter-spacing: 2px;
+            margin-left: 260px;
         }
 
+        /* ===== ALERT TOAST ===== */
         .alert-toast {
             position: fixed;
             bottom: 20px;
@@ -419,35 +538,28 @@
             background: #27ae60;
             color: white;
             padding: 12px 20px;
-            font-family: 'Share Tech Mono', monospace;
-            font-size: 11px;
-            z-index: 2000;
-            animation: fadeInOut 3s ease;
             border-radius: 4px;
-        }
-        @@keyframes fadeInOut {
-            0% { opacity: 0; transform: translateY(20px); }
-            15% { opacity: 1; transform: translateY(0); }
-            85% { opacity: 1; }
-            100% { opacity: 0; transform: translateY(20px); }
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 12px;
+            z-index: 9999;
+            animation: slideIn 0.3s ease;
         }
 
-        .refresh-btn {
-            background: transparent;
-            border: 1px solid #1e2a38;
-            color: #4a6170;
-            padding: 5px 12px;
-            font-family: 'Share Tech Mono', monospace;
-            font-size: 10px;
-            cursor: pointer;
-            border-radius: 4px;
+        @@keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
         }
-        .refresh-btn:hover { border-color: #c0392b; color: #c0392b; }
 
-        @@media (max-width: 1000px) {
-            .sidebar { display: none; }
-            .main-content, .dash-footer { margin-left: 0; }
+        /* ===== RESPONSIVE ===== */
+        @@media (max-width: 1100px) {
+            .workload-row { grid-template-columns: repeat(3, 1fr); }
             .grid-two { grid-template-columns: 1fr; }
+        }
+
+        @@media (max-width: 768px) {
+            .sidebar { display: none; }
+            .main-content { margin-left: 0; padding: 20px; }
+            .dash-footer { margin-left: 0; }
             .workload-row { grid-template-columns: repeat(2, 1fr); }
         }
     </style>
@@ -455,98 +567,162 @@
 <body>
 <div class="dashboard-root">
     <div class="navbar">
-    <div class="logo">SEC<span>URITY</span>LAB <span class="badge-analyst">ANALYST PORTAL</span></div>
-    <div class="nav-right">
-        <div class="nav-user">
-            <div class="pulse-dot"></div>
-            <span>SECURITY ANALYST</span>
+        <div class="logo">SEC<span>URITY</span>LAB <span class="badge-analyst">ANALYST PORTAL</span></div>
+        <div class="nav-right">
+            <div class="nav-user">
+                <div class="pulse-dot"></div>
+                <span>SECURITY ANALYST</span>
+            </div>
+            <div class="user-avatar">SA</div>
+            <button onclick="confirmLogout()" class="btn-logout">
+                <i class="fas fa-sign-out-alt"></i> LOGOUT
+            </button>
         </div>
-        <div class="user-avatar">SA</div>
-        <a href="/Logout" class="btn-logout">
-            <i class="fas fa-sign-out-alt"></i> LOGOUT
-        </a>
-    </div>
-
     </div>
 
     <div class="dashboard-body">
         <div class="sidebar">
             <div class="sidebar-section">
                 <div class="sidebar-label">ANALYST OPS</div>
-                <div class="sidebar-item active"><span class="icon">📋</span> ASSIGNED INCIDENTS</div>
-                <div class="sidebar-item"><span class="icon">📊</span> MY WORKLOAD</div>
-                <div class="sidebar-item"><span class="icon">🚨</span> ESCALATED</div>
-            </div>
-            <div class="sidebar-section">
-                <div class="sidebar-label">TOOLS</div>
-                <div class="sidebar-item"><span class="icon">🔍</span> THREAT SEARCH</div>
-                <div class="sidebar-item"><span class="icon">📈</span> ANALYTICS</div>
+                <div class="sidebar-item" data-page="assigned">
+                    <span class="icon">📋</span> ASSIGNED INCIDENTS
+                </div>
+                <div class="sidebar-item" data-page="workload">
+                    <span class="icon">📊</span> MY WORKLOAD
+                </div>
+                <div class="sidebar-item" data-page="escalated">
+                    <span class="icon">🚨</span> ESCALATED
+                </div>
             </div>
         </div>
 
         <div class="main-content">
-            <!-- MY WORKLOAD SUMMARY CARDS -->
-            <div class="workload-row">
-                <div class="workload-card red">
-                    <div class="workload-value" id="statOpenUnassigned">0</div>
-                    <div class="workload-label">OPEN (UNASSIGNED)</div>
+            <!-- ASSIGNED INCIDENTS PAGE -->
+            <div id="assignedPage" class="page-content active-page">
+                <!-- WORKLOAD CARDS -->
+                <div class="workload-row">
+                    <div class="workload-card red">
+                        <div class="workload-value" id="statOpenUnassigned">0</div>
+                        <div class="workload-label">OPEN (UNASSIGNED)</div>
+                    </div>
+                    <div class="workload-card amber">
+                        <div class="workload-value" id="statMyActive">0</div>
+                        <div class="workload-label">MY ACTIVE CASES</div>
+                    </div>
+                    <div class="workload-card blue">
+                        <div class="workload-value" id="statInProgress">0</div>
+                        <div class="workload-label">IN PROGRESS (TOTAL)</div>
+                    </div>
+                    <div class="workload-card green">
+                        <div class="workload-value" id="statResolved">0</div>
+                        <div class="workload-label">RESOLVED (ALL TIME)</div>
+                    </div>
+                    <div class="workload-card purple">
+                        <div class="workload-value" id="statEscalated">0</div>
+                        <div class="workload-label">ESCALATED TO ADMIN</div>
+                    </div>
                 </div>
-                <div class="workload-card amber">
-                    <div class="workload-value" id="statMyActive">0</div>
-                    <div class="workload-label">MY ACTIVE CASES</div>
-                </div>
-                <div class="workload-card blue">
-                    <div class="workload-value" id="statInProgress">0</div>
-                    <div class="workload-label">IN PROGRESS (TOTAL)</div>
-                </div>
-                <div class="workload-card green">
-                    <div class="workload-value" id="statResolved">0</div>
-                    <div class="workload-label">RESOLVED (ALL TIME)</div>
-                </div>
-                <div class="workload-card purple">
-                    <div class="workload-value" id="statEscalated">0</div>
-                    <div class="workload-label">ESCALATED TO ADMIN</div>
+
+                <!-- MAIN GRID -->
+                <div class="grid-two">
+                    <div class="card">
+                        <div class="section-heading">
+                            <h2><i class="fas fa-flag-checkered"></i> ASSIGNED INCIDENTS QUEUE</h2>
+                            <button class="refresh-btn" id="refreshQueueBtn"><i class="fas fa-sync-alt"></i> REFRESH</button>
+                        </div>
+                        <div style="overflow-x: auto;">
+                            <table class="incident-table">
+                                <thead>
+                                    <tr>
+                                        <th onclick="sortIncidents('id')">ID ↕</th>
+                                        <th>TYPE</th>
+                                        <th onclick="sortIncidents('severity')">SEVERITY ↕</th>
+                                        <th>STATUS</th>
+                                        <th onclick="sortIncidents('date')">REPORTED ↕</th>
+                                        <th>ASSIGNED</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="incidentQueueBody">
+                                    <tr><td colspan="6" style="text-align:center; padding:40px;"><i class="fas fa-spinner fa-spin"></i> Loading incidents...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="card" id="detailPanel">
+                        <div class="section-heading">
+                            <h2><i class="fas fa-search"></i> INCIDENT DETAIL VIEW</h2>
+                            <div class="section-tag">LOGS · EVIDENCE · NOTES</div>
+                        </div>
+                        <div id="detailContent">
+                            <div style="text-align:center; padding:60px 20px; color:#4a6170;">
+                                <i class="fas fa-arrow-left fa-2x" style="margin-bottom:15px; display:block;"></i>
+                                Select an incident from the queue to view details
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
-            <!-- MAIN GRID: ASSIGNED QUEUE + DETAIL VIEW -->
-            <div class="grid-two">
-                <!-- Assigned Incidents Queue (sortable by severity/date) -->
+            <!-- MY WORKLOAD PAGE -->
+            <div id="workloadPage" class="page-content">
+                <div class="page-header" style="margin-bottom: 30px;">
+                    <h1>MY <span class="accent" style="color:#c0392b;">WORKLOAD</span></h1>
+                    <div class="sub" style="color:#4a6170; font-size:11px;">YOUR ASSIGNED CASES AND PERFORMANCE METRICS</div>
+                </div>
                 <div class="card">
                     <div class="section-heading">
-                        <h2><i class="fas fa-flag-checkered"></i> ASSIGNED INCIDENTS QUEUE</h2>
-                        <button class="refresh-btn" id="refreshQueueBtn"><i class="fas fa-sync-alt"></i> REFRESH</button>
+                        <h2><i class="fas fa-tasks"></i> CASES ASSIGNED TO YOU</h2>
+                        <button class="refresh-btn" onclick="refreshWorkload()"><i class="fas fa-sync-alt"></i> REFRESH</button>
                     </div>
                     <div style="overflow-x: auto;">
                         <table class="incident-table">
                             <thead>
                                 <tr>
-                                    <th onclick="sortIncidents('id')">ID ↕</th>
+                                    <th>ID</th>
                                     <th>TYPE</th>
-                                    <th onclick="sortIncidents('severity')">SEVERITY ↕</th>
-                                    <th>STATUS</th>
-                                    <th onclick="sortIncidents('date')">REPORTED ↕</th>
-                                    <th>ASSIGNED</th>
+                                    <th>SEVERITY</th>
+                                    <th>WORKFLOW STAGE</th>
+                                    <th>ASSIGNED DATE</th>
+                                    <th>ACTION</th>
                                 </tr>
                             </thead>
-                            <tbody id="incidentQueueBody">
-                                <tr><td colspan="6" style="text-align:center; padding:40px;"><i class="fas fa-spinner fa-spin"></i> Loading incidents...</td></tr>
+                            <tbody id="workloadTableBody">
+                                <tr><td colspan="6" style="text-align:center; padding:40px;">Loading...</td></tr>
                             </tbody>
                         </table>
                     </div>
                 </div>
+            </div>
 
-                <!-- Incident Detail View (Deep Dive) -->
-                <div class="card" id="detailPanel">
+            <!-- ESCALATED PAGE -->
+            <div id="escalatedPage" class="page-content">
+                <div class="page-header" style="margin-bottom: 30px;">
+                    <h1><span class="accent" style="color:#c0392b;">ESCALATED</span> INCIDENTS</h1>
+                    <div class="sub" style="color:#4a6170; font-size:11px;">INCIDENTS THAT REQUIRE ADMIN ATTENTION</div>
+                </div>
+                <div class="card">
                     <div class="section-heading">
-                        <h2><i class="fas fa-search"></i> INCIDENT DETAIL VIEW</h2>
-                        <div class="section-tag">LOGS · EVIDENCE · NOTES</div>
+                        <h2><i class="fas fa-exclamation-triangle"></i> ESCALATED CASES</h2>
+                        <button class="refresh-btn" onclick="refreshEscalated()"><i class="fas fa-sync-alt"></i> REFRESH</button>
                     </div>
-                    <div id="detailContent">
-                        <div style="text-align:center; padding:60px 20px; color:#4a6170;">
-                            <i class="fas fa-arrow-left fa-2x" style="margin-bottom:15px; display:block;"></i>
-                            Select an incident from the queue to view details
-                        </div>
+                    <div style="overflow-x: auto;">
+                        <table class="incident-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>TYPE</th>
+                                    <th>SEVERITY</th>
+                                    <th>ESCALATED DATE</th>
+                                    <th>ESCALATED TO</th>
+                                    <th>STATUS</th>
+                                    <th>ACTION</th>
+                                </tr>
+                            </thead>
+                            <tbody id="escalatedTableBody">
+                                <tr><td colspan="7" style="text-align:center; padding:40px;">Loading...</td></tr>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>
@@ -560,125 +736,113 @@
 </div>
 
 <script>
-    // ========== SHARED STORAGE KEY (Same as User Dashboard) ==========
+    // ========== SHARED STORAGE KEY ==========
     const STORAGE_KEY = 'securityIncidents_redblack';
-    
-    // Analyst identity
-    const ANALYST_ID = "security.analyst@sec-lab.com";
+    const USERS_KEY = 'securitySystemUsers';
+    // Analyst email - this should match what admin assigns
+    const ANALYST_EMAIL = "security.analyst@sec-lab.com";
     
     let incidents = [];
     let selectedIncidentId = null;
     let currentSortField = 'reportedDate';
     let currentSortDir = 'desc';
     
-    // Workflow stages in order
     const WORKFLOW_STAGES = ["Triage", "Investigation", "Containment", "Resolved"];
     
-    // Load incidents from shared storage (same as User Dashboard)
     function loadIncidents() {
         const stored = localStorage.getItem(STORAGE_KEY);
         if (stored) {
             incidents = JSON.parse(stored);
         } else {
-            // Initialize with sample data that matches User Dashboard format
-            incidents = [
-                { 
-                    id: "INC-1001", type: "Phishing", severity: "High", 
-                    description: "Suspicious email impersonating IT department asking for credentials. Email came from 'security@secure-update.com' with malicious link.",
-                    attachments: ["phishing_email_screenshot.png"], 
-                    status: "In Progress", workflowStage: "Investigation", 
-                    reportedDate: new Date(Date.now() - 3*24*60*60*1000).toISOString(),
-                    assignedTo: ANALYST_ID, assignedDate: new Date(Date.now() - 2*24*60*60*1000).toISOString(),
-                    analystNotes: [
-                        { date: new Date(Date.now() - 2*24*60*60*1000).toISOString(), 
-                          note: "Analyzing email headers - found malicious domain security-update[.]com", 
-                          author: ANALYST_ID }
-                    ],
-                    containmentActions: ["Email filters updated", "Domain blacklisted"],
-                    escalationFlag: false, escalatedTo: null, resolutionSummary: "",
-                    timeline: [
-                        { date: new Date(Date.now() - 3*24*60*60*1000).toISOString(), message: "Incident reported by user", type: "report" },
-                        { date: new Date(Date.now() - 2*24*60*60*1000).toISOString(), message: "Assigned to security analyst for investigation", type: "update" },
-                        { date: new Date(Date.now() - 1*24*60*60*1000).toISOString(), message: "Investigation in progress - malicious indicators identified", type: "update" }
-                    ]
-                },
-                { 
-                    id: "INC-1002", type: "Unauthorized Access", severity: "Critical", 
-                    description: "Multiple failed login attempts followed by successful login from unknown IP address (203.0.113.45) at 2:00 AM. Possible credential compromise.",
-                    attachments: ["access_logs.csv", "ip_geo_location.png"], 
-                    status: "Open", workflowStage: "Triage", 
-                    reportedDate: new Date(Date.now() - 1*24*60*60*1000).toISOString(),
-                    assignedTo: null, analystNotes: [], containmentActions: [],
-                    escalationFlag: false, escalatedTo: null, resolutionSummary: "",
-                    timeline: [
-                        { date: new Date(Date.now() - 1*24*60*60*1000).toISOString(), message: "Incident reported by user", type: "report" }
-                    ]
-                },
-                { 
-                    id: "INC-1003", type: "Malware", severity: "Medium", 
-                    description: "Antivirus detected potentially unwanted application in downloaded file from shared drive. File name: 'invoice_final.exe'",
-                    attachments: ["antivirus_log.txt"], 
-                    status: "Resolved", workflowStage: "Resolved", 
-                    reportedDate: new Date(Date.now() - 7*24*60*60*1000).toISOString(),
-                    assignedTo: ANALYST_ID, assignedDate: new Date(Date.now() - 6*24*60*60*1000).toISOString(),
-                    analystNotes: [
-                        { date: new Date(Date.now() - 6*24*60*60*1000).toISOString(), note: "File quarantined, full system scan initiated", author: ANALYST_ID },
-                        { date: new Date(Date.now() - 5*24*60*60*1000).toISOString(), note: "Scan complete - no other threats found", author: ANALYST_ID }
-                    ],
-                    containmentActions: ["File quarantined", "User notified", "Shared drive scanned"],
-                    escalationFlag: false, escalatedTo: null, 
-                    resolutionSummary: "Malware removed, system clean, user educated on safe downloads",
-                    timeline: [
-                        { date: new Date(Date.now() - 7*24*60*60*1000).toISOString(), message: "Incident reported by user", type: "report" },
-                        { date: new Date(Date.now() - 6*24*60*60*1000).toISOString(), message: "Assigned to security analyst", type: "update" },
-                        { date: new Date(Date.now() - 5*24*60*60*1000).toISOString(), message: "Malware removed - system clean", type: "resolution" }
-                    ]
-                },
-                { 
-                    id: "INC-1004", type: "DDoS", severity: "High", 
-                    description: "Unusual traffic spike detected on public-facing web server. 10x normal request volume.",
-                    attachments: ["network_logs.pcap"], 
-                    status: "In Progress", workflowStage: "Containment", 
-                    reportedDate: new Date(Date.now() - 2*24*60*60*1000).toISOString(),
-                    assignedTo: ANALYST_ID, assignedDate: new Date(Date.now() - 1*24*60*60*1000).toISOString(),
-                    analystNotes: [
-                        { date: new Date(Date.now() - 1*24*60*60*1000).toISOString(), note: "Traffic analysis shows UDP flood pattern", author: ANALYST_ID }
-                    ],
-                    containmentActions: ["Rate limiting enabled", "WAF rules updated"],
-                    escalationFlag: true, escalatedTo: "admin@sec-lab.com", escalationDate: new Date(Date.now() - 12*60*60*1000).toISOString(),
-                    resolutionSummary: "",
-                    timeline: [
-                        { date: new Date(Date.now() - 2*24*60*60*1000).toISOString(), message: "Incident reported by user", type: "report" },
-                        { date: new Date(Date.now() - 1*24*60*60*1000).toISOString(), message: "ESCALATED to Admin - Requires immediate attention", type: "update" }
-                    ]
-                }
-            ];
+            incidents = getDefaultIncidents();
             saveIncidents();
         }
         updateWorkloadSummary();
         renderIncidentQueue();
+        renderWorkloadPage();
+        renderEscalatedPage();
+        if (selectedIncidentId && document.getElementById('assignedPage').classList.contains('active-page')) {
+            const stillExists = incidents.find(i => i.id === selectedIncidentId);
+            if (!stillExists) selectedIncidentId = null;
+            if (selectedIncidentId) renderIncidentDetail();
+        }
+    }
+    
+    function getDefaultIncidents() {
+        return [
+            { 
+                id: "INC-1001", type: "Phishing", severity: "High", 
+                description: "Suspicious email impersonating IT department asking for credentials.",
+                attachments: ["phishing_email_screenshot.png"], 
+                status: "In Progress", workflowStage: "Investigation", 
+                reportedDate: new Date(Date.now() - 3*24*60*60*1000).toISOString(),
+                assignedTo: ANALYST_EMAIL, assignedDate: new Date(Date.now() - 2*24*60*60*1000).toISOString(),
+                analystNotes: [{ date: new Date(Date.now() - 2*24*60*60*1000).toISOString(), note: "Analyzing email headers", author: ANALYST_EMAIL }],
+                containmentActions: ["Email filters updated"],
+                escalationFlag: false,
+                timeline: [{ date: new Date(Date.now() - 3*24*60*60*1000).toISOString(), message: "Incident reported by user", type: "report" }]
+            },
+            { 
+                id: "INC-1002", type: "Unauthorized Access", severity: "Critical", 
+                description: "Multiple failed login attempts from unknown IP.",
+                attachments: ["access_logs.csv"], 
+                status: "Open", workflowStage: "Triage", 
+                reportedDate: new Date(Date.now() - 1*24*60*60*1000).toISOString(),
+                assignedTo: null, analystNotes: [], containmentActions: [],
+                escalationFlag: false,
+                timeline: [{ date: new Date(Date.now() - 1*24*60*60*1000).toISOString(), message: "Incident reported by user", type: "report" }]
+            },
+            { 
+                id: "INC-1003", type: "Malware", severity: "Medium", 
+                description: "Antivirus detected potentially unwanted application.",
+                attachments: ["antivirus_log.txt"], 
+                status: "Resolved", workflowStage: "Resolved", 
+                reportedDate: new Date(Date.now() - 7*24*60*60*1000).toISOString(),
+                assignedTo: ANALYST_EMAIL, assignedDate: new Date(Date.now() - 6*24*60*60*1000).toISOString(),
+                analystNotes: [{ date: new Date(Date.now() - 5*24*60*60*1000).toISOString(), note: "Malware removed", author: ANALYST_EMAIL }],
+                containmentActions: ["File quarantined"],
+                escalationFlag: false,
+                timeline: [{ date: new Date(Date.now() - 7*24*60*60*1000).toISOString(), message: "Incident reported", type: "report" }]
+            },
+            { 
+                id: "INC-1004", type: "DDoS", severity: "High", 
+                description: "Unusual traffic spike detected.",
+                attachments: ["network_logs.pcap"], 
+                status: "In Progress", workflowStage: "Containment", 
+                reportedDate: new Date(Date.now() - 2*24*60*60*1000).toISOString(),
+                assignedTo: ANALYST_EMAIL, assignedDate: new Date(Date.now() - 1*24*60*60*1000).toISOString(),
+                analystNotes: [{ date: new Date(Date.now() - 1*24*60*60*1000).toISOString(), note: "Traffic analysis in progress", author: ANALYST_EMAIL }],
+                containmentActions: ["Rate limiting enabled"],
+                escalationFlag: true, escalatedTo: "admin@sec-lab.com", escalatedDate: new Date(Date.now() - 12*60*60*1000).toISOString(),
+                timeline: [{ date: new Date(Date.now() - 2*24*60*60*1000).toISOString(), message: "Incident reported", type: "report" }]
+            }
+        ];
     }
     
     function saveIncidents() {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(incidents));
     }
     
-    // My Workload Summary - counts for open, in-progress, resolved cases
     function updateWorkloadSummary() {
         const openUnassigned = incidents.filter(i => i.status === "Open" && !i.assignedTo).length;
-        const myActive = incidents.filter(i => i.assignedTo === ANALYST_ID && i.workflowStage !== "Resolved").length;
+        const myActive = incidents.filter(i => i.assignedTo === ANALYST_EMAIL && i.workflowStage !== "Resolved").length;
         const inProgressTotal = incidents.filter(i => i.status === "In Progress").length;
         const resolvedTotal = incidents.filter(i => i.workflowStage === "Resolved").length;
         const escalatedTotal = incidents.filter(i => i.escalationFlag === true).length;
         
-        document.getElementById('statOpenUnassigned').innerText = openUnassigned;
-        document.getElementById('statMyActive').innerText = myActive;
-        document.getElementById('statInProgress').innerText = inProgressTotal;
-        document.getElementById('statResolved').innerText = resolvedTotal;
-        document.getElementById('statEscalated').innerText = escalatedTotal;
+        const openUnassignedEl = document.getElementById('statOpenUnassigned');
+        const myActiveEl = document.getElementById('statMyActive');
+        const inProgressEl = document.getElementById('statInProgress');
+        const resolvedEl = document.getElementById('statResolved');
+        const escalatedEl = document.getElementById('statEscalated');
+        
+        if (openUnassignedEl) openUnassignedEl.innerText = openUnassigned;
+        if (myActiveEl) myActiveEl.innerText = myActive;
+        if (inProgressEl) inProgressEl.innerText = inProgressTotal;
+        if (resolvedEl) resolvedEl.innerText = resolvedTotal;
+        if (escalatedEl) escalatedEl.innerText = escalatedTotal;
     }
     
-    // Sort incidents by severity or date
     function sortIncidents(field) {
         if (currentSortField === field) {
             currentSortDir = currentSortDir === 'asc' ? 'desc' : 'asc';
@@ -689,12 +853,10 @@
         renderIncidentQueue();
     }
     
-    // Render Assigned Incidents Queue (list of incidents assigned to analyst + unassigned)
     function renderIncidentQueue() {
         // Show incidents assigned to analyst OR unassigned open incidents
-        let filtered = incidents.filter(i => i.assignedTo === ANALYST_ID || (i.status === "Open" && !i.assignedTo));
+        let filtered = incidents.filter(i => i.assignedTo === ANALYST_EMAIL || (i.status === "Open" && !i.assignedTo));
         
-        // Apply sorting
         filtered.sort((a, b) => {
             let valA, valB;
             if (currentSortField === 'severity') {
@@ -721,7 +883,7 @@
         tbody.innerHTML = filtered.map(inc => {
             const sevClass = inc.severity === 'Critical' ? 'sev-critical' : (inc.severity === 'High' ? 'sev-high' : (inc.severity === 'Medium' ? 'sev-medium' : 'sev-low'));
             const statusClass = `badge-${inc.workflowStage || 'Triage'}`;
-            const assigned = inc.assignedTo === ANALYST_ID ? 'ME' : (inc.assignedTo ? inc.assignedTo.split('@@')[0] : 'UNASSIGNED');
+            const assigned = inc.assignedTo === ANALYST_EMAIL ? 'ME' : (inc.assignedTo ? inc.assignedTo.split('@@')[0] : 'UNASSIGNED');
             const escalationBadge = inc.escalationFlag ? '<span class="escalation-badge">ESCALATED</span>' : '';
             return `<tr class="incident-row ${selectedIncidentId === inc.id ? 'selected' : ''}" onclick="selectIncident('${inc.id}')">
                         <td style="font-weight:bold; color:#c0392b;">${inc.id} ${escalationBadge}</td>
@@ -730,7 +892,7 @@
                         <td><span class="badge-status ${statusClass}">${inc.workflowStage || 'Triage'}</span></td>
                         <td>${new Date(inc.reportedDate).toLocaleDateString()}</td>
                         <td>${assigned}</td>
-                    </tr>`;
+                     </tr>`;
         }).join('');
     }
     
@@ -740,7 +902,6 @@
         renderIncidentDetail();
     }
     
-    // Incident Detail View - deep dive with logs, evidence, notes
     function renderIncidentDetail() {
         const incident = incidents.find(i => i.id === selectedIncidentId);
         if (!incident) return;
@@ -748,28 +909,25 @@
         const severityColor = incident.severity === 'Critical' ? '#c0392b' : (incident.severity === 'High' ? '#e67e22' : '#4a6170');
         const currentStageIndex = WORKFLOW_STAGES.indexOf(incident.workflowStage || 'Triage');
         
-        // Analyst notes
         let notesHtml = '';
         if (incident.analystNotes && incident.analystNotes.length) {
             notesHtml = incident.analystNotes.map(n => `
                 <div class="note-item">
-                    <div class="note-meta"><i class="far fa-clock"></i> ${new Date(n.date).toLocaleString()} | <i class="fas fa-user"></i> ${n.author === ANALYST_ID ? 'You' : n.author}</div>
+                    <div class="note-meta"><i class="far fa-clock"></i> ${new Date(n.date).toLocaleString()} | <i class="fas fa-user"></i> ${n.author === ANALYST_EMAIL ? 'You' : n.author}</div>
                     <div>${n.note}</div>
                 </div>
             `).join('');
         } else {
-            notesHtml = '<div style="color:#4a6170; padding:10px;">No internal notes yet. Add your investigation notes below.</div>';
+            notesHtml = '<div style="color:#4a6170; padding:10px;">No internal notes yet.</div>';
         }
         
-        // Timeline (user visible)
         const timelineHtml = incident.timeline ? [...incident.timeline].reverse().map(t => `
-            <div class="note-item" style="margin-bottom:8px; padding:8px;">
+            <div class="note-item">
                 <div class="note-meta"><i class="far fa-calendar-alt"></i> ${new Date(t.date).toLocaleString()}</div>
                 <div>${t.message}</div>
             </div>
         `).join('') : '<div>No timeline available</div>';
         
-        // Evidence / Attachments
         let attachmentsHtml = '';
         if (incident.attachments && incident.attachments.length) {
             attachmentsHtml = incident.attachments.map(a => `<i class="fas fa-paperclip"></i> ${a}`).join(' · ');
@@ -777,7 +935,6 @@
             attachmentsHtml = 'No evidence attachments uploaded';
         }
         
-        // Containment actions
         let actionsHtml = '';
         if (incident.containmentActions && incident.containmentActions.length) {
             actionsHtml = incident.containmentActions.map(a => `✓ ${a}`).join('<br>');
@@ -787,26 +944,26 @@
         
         const detailHtml = `
             <div class="detail-section">
-                <div class="detail-label"><i class="fas fa-tag"></i> INCIDENT ID / TYPE / SEVERITY</div>
+                <div class="detail-label">INCIDENT ID / TYPE / SEVERITY</div>
                 <div class="detail-value">
                     <strong style="color:#c0392b;">${incident.id}</strong> | ${incident.type} | 
                     <span style="color:${severityColor}; font-weight:bold;">${incident.severity}</span>
-                    ${incident.escalationFlag ? '<span class="escalation-badge" style="margin-left:10px;">🚨 ADMIN ESCALATED</span>' : ''}
+                    ${incident.escalationFlag ? '<span class="escalation-badge">🚨 ADMIN ESCALATED</span>' : ''}
                 </div>
             </div>
             
             <div class="detail-section">
-                <div class="detail-label"><i class="fas fa-align-left"></i> DESCRIPTION</div>
+                <div class="detail-label">DESCRIPTION</div>
                 <div class="detail-value">${incident.description}</div>
             </div>
             
             <div class="detail-section">
-                <div class="detail-label"><i class="fas fa-paperclip"></i> EVIDENCE / ATTACHMENTS</div>
+                <div class="detail-label">EVIDENCE / ATTACHMENTS</div>
                 <div class="detail-value">${attachmentsHtml}</div>
             </div>
             
             <div class="detail-section">
-                <div class="detail-label"><i class="fas fa-chart-line"></i> WORKFLOW STAGE</div>
+                <div class="detail-label">WORKFLOW STAGE</div>
                 <div class="workflow-buttons">
                     ${WORKFLOW_STAGES.map((stage, idx) => `
                         <button class="workflow-btn ${incident.workflowStage === stage ? 'active' : ''}" 
@@ -819,69 +976,129 @@
             </div>
             
             <div class="detail-section">
-                <div class="detail-label"><i class="fas fa-user-check"></i> ASSIGNMENT</div>
+                <div class="detail-label">ASSIGNMENT</div>
                 <div class="detail-value">
-                    ${incident.assignedTo === ANALYST_ID ? '✓ Currently assigned to you' : (incident.assignedTo ? `Assigned to: ${incident.assignedTo}` : '⚠ Not assigned to anyone')}
+                    ${incident.assignedTo === ANALYST_EMAIL ? '✓ Currently assigned to you' : (incident.assignedTo ? `Assigned to: ${incident.assignedTo}` : '⚠ Not assigned to anyone')}
                     ${!incident.assignedTo ? `<button class="workflow-btn" style="margin-left:15px;" onclick="assignToMe('${incident.id}')">ASSIGN TO ME</button>` : ''}
                 </div>
             </div>
             
             <div class="detail-section">
-                <div class="detail-label"><i class="fas fa-sticky-note"></i> ANALYST NOTES (Internal)</div>
-                <div class="notes-list" style="max-height:180px;">${notesHtml}</div>
-                <textarea id="newNote" placeholder="Add investigation note (only visible to analysts)..." rows="2" style="margin-top:10px;"></textarea>
-                <button class="btn-primary" onclick="addNote('${incident.id}')"><i class="fas fa-plus-circle"></i> ADD NOTE</button>
+                <div class="detail-label">ANALYST NOTES (Internal)</div>
+                <div class="notes-list">${notesHtml}</div>
+                <textarea id="newNote" placeholder="Add investigation note..." rows="2" style="margin-top:10px;"></textarea>
+                <button class="btn-primary" onclick="addNote('${incident.id}')">ADD NOTE</button>
             </div>
             
             <div class="detail-section">
-                <div class="detail-label"><i class="fas fa-shield-alt"></i> CONTAINMENT ACTIONS</div>
-                <div class="detail-value" style="font-size:11px;">${actionsHtml}</div>
-                <input type="text" id="newAction" placeholder="Add containment action (e.g., Blocked IP, Reset passwords)" style="margin-top:10px;">
+                <div class="detail-label">CONTAINMENT ACTIONS</div>
+                <div class="detail-value">${actionsHtml}</div>
+                <input type="text" id="newAction" placeholder="Add containment action" style="margin-top:10px;">
                 <button class="workflow-btn" style="margin-top:6px; width:100%;" onclick="addContainmentAction('${incident.id}')">RECORD ACTION</button>
             </div>
             
             <div class="detail-section">
-                <div class="detail-label"><i class="fas fa-arrow-up"></i> ESCALATION</div>
+                <div class="detail-label">ESCALATION</div>
                 <div class="detail-value">
                     ${incident.escalationFlag ? '<span style="color:#c0392b;">⚠ INCIDENT ESCALATED - Admin notified</span>' : 'Not escalated'}
                     <button class="workflow-btn escalate-btn" style="margin-left:10px;" onclick="escalateIncident('${incident.id}')" ${incident.escalationFlag ? 'disabled' : ''}>
-                        <i class="fas fa-exclamation-triangle"></i> ESCALATE TO ADMIN
+                        ESCALATE TO ADMIN
                     </button>
                 </div>
             </div>
             
             <div class="detail-section">
-                <div class="detail-label"><i class="fas fa-history"></i> TIMELINE (User Visible)</div>
-                <div class="notes-list" style="max-height:150px;">${timelineHtml}</div>
+                <div class="detail-label">TIMELINE (User Visible)</div>
+                <div class="notes-list">${timelineHtml}</div>
             </div>
         `;
         
-        document.getElementById('detailContent').innerHTML = detailHtml;
+        const detailContent = document.getElementById('detailContent');
+        if (detailContent) detailContent.innerHTML = detailHtml;
     }
     
-    // Assign incident to current analyst
+    function renderWorkloadPage() {
+        const myIncidents = incidents.filter(i => i.assignedTo === ANALYST_EMAIL);
+        const tbody = document.getElementById('workloadTableBody');
+        
+        if (!tbody) return;
+        
+        if (!myIncidents.length) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:40px;">No incidents assigned to you</td></tr>';
+            return;
+        }
+        
+        tbody.innerHTML = myIncidents.map(inc => {
+            const sevClass = inc.severity === 'Critical' ? 'sev-critical' : (inc.severity === 'High' ? 'sev-high' : (inc.severity === 'Medium' ? 'sev-medium' : 'sev-low'));
+            return `<tr>
+                        <td class="inc-id">${inc.id}</td>
+                        <td>${inc.type}</td>
+                        <td><span class="severity-badge ${sevClass}">${inc.severity}</span></td>
+                        <td><span class="badge-status badge-${inc.workflowStage || 'Triage'}">${inc.workflowStage || 'Triage'}</span></td>
+                        <td>${inc.assignedDate ? new Date(inc.assignedDate).toLocaleDateString() : 'N/A'}</td>
+                        <td><button class="action-btn" onclick="selectAndView('${inc.id}')">VIEW DETAILS</button></td>
+                      </tr>`;
+        }).join('');
+    }
+    
+    function renderEscalatedPage() {
+        const escalated = incidents.filter(i => i.escalationFlag === true);
+        const tbody = document.getElementById('escalatedTableBody');
+        
+        if (!tbody) return;
+        
+        if (!escalated.length) {
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:40px;">No escalated incidents</td></tr>';
+            return;
+        }
+        
+        tbody.innerHTML = escalated.map(inc => {
+            const sevClass = inc.severity === 'Critical' ? 'sev-critical' : (inc.severity === 'High' ? 'sev-high' : (inc.severity === 'Medium' ? 'sev-medium' : 'sev-low'));
+            return `<tr>
+                        <td class="inc-id">${inc.id}</td>
+                        <td>${inc.type}</td>
+                        <td><span class="severity-badge ${sevClass}">${inc.severity}</span></td>
+                        <td>${inc.escalatedDate ? new Date(inc.escalatedDate).toLocaleDateString() : 'N/A'}</td>
+                        <td>${inc.escalatedTo || 'Admin'}</td>
+                        <td><span class="badge-status badge-${inc.workflowStage || 'Triage'}">${inc.workflowStage || 'Triage'}</span></td>
+                        <td><button class="action-btn" onclick="selectAndView('${inc.id}')">VIEW DETAILS</button></td>
+                      </tr>`;
+        }).join('');
+    }
+    
+    function selectAndView(id) {
+        switchPage('assigned');
+        selectIncident(id);
+    }
+    
+    function refreshWorkload() {
+        renderWorkloadPage();
+        showToast("Workload refreshed");
+    }
+    
+    function refreshEscalated() {
+        renderEscalatedPage();
+        showToast("Escalated incidents refreshed");
+    }
+    
     function assignToMe(id) {
         const incident = incidents.find(i => i.id === id);
         if (incident) {
-            incident.assignedTo = ANALYST_ID;
+            incident.assignedTo = ANALYST_EMAIL;
             incident.assignedDate = new Date().toISOString();
             incident.status = "In Progress";
             incident.workflowStage = "Triage";
             if (!incident.timeline) incident.timeline = [];
-            incident.timeline.push({ 
-                date: new Date().toISOString(), 
-                message: `Assigned to security analyst ${ANALYST_ID.split('@@')[0]} for investigation`, 
-                type: "update" 
-            });
+            incident.timeline.push({ date: new Date().toISOString(), message: `Assigned to security analyst for investigation`, type: "update" });
             saveIncidents();
             updateWorkloadSummary();
             renderIncidentQueue();
+            renderWorkloadPage();
             selectIncident(id);
-            showToast(`✓ Incident ${id} assigned to you`);
+            showToast(`Incident ${id} assigned to you`);
         }
     }
     
-    // Update Status - move through workflow stages (Triage → Investigation → Containment → Resolved)
     function updateWorkflowStage(id, newStage) {
         const incident = incidents.find(i => i.id === id);
         if (incident) {
@@ -889,7 +1106,6 @@
             const oldIndex = WORKFLOW_STAGES.indexOf(oldStage);
             const newIndex = WORKFLOW_STAGES.indexOf(newStage);
             
-            // Prevent moving backwards
             if (newIndex < oldIndex) {
                 showToast("Cannot move backwards in workflow", "error");
                 return;
@@ -898,27 +1114,25 @@
             incident.workflowStage = newStage;
             if (newStage === 'Resolved') {
                 incident.status = "Resolved";
-                showToast(`✓ Incident ${id} marked as RESOLVED`);
+                incident.resolvedDate = new Date().toISOString();
+                showToast(`Incident ${id} marked as RESOLVED`);
             } else {
                 incident.status = "In Progress";
             }
             
             if (!incident.timeline) incident.timeline = [];
-            incident.timeline.push({ 
-                date: new Date().toISOString(), 
-                message: `Workflow progressed from ${oldStage} to ${newStage}`, 
-                type: "update" 
-            });
+            incident.timeline.push({ date: new Date().toISOString(), message: `Workflow progressed from ${oldStage} to ${newStage}`, type: "update" });
             
             saveIncidents();
             updateWorkloadSummary();
             renderIncidentQueue();
+            renderWorkloadPage();
+            renderEscalatedPage();
             selectIncident(id);
             showToast(`Incident ${id} moved to ${newStage}`);
         }
     }
     
-    // Add internal note (analyst only)
     function addNote(id) {
         const noteText = document.getElementById('newNote')?.value;
         if (!noteText) {
@@ -928,19 +1142,15 @@
         const incident = incidents.find(i => i.id === id);
         if (incident) {
             if (!incident.analystNotes) incident.analystNotes = [];
-            incident.analystNotes.push({ 
-                date: new Date().toISOString(), 
-                note: noteText, 
-                author: ANALYST_ID 
-            });
+            incident.analystNotes.push({ date: new Date().toISOString(), note: noteText, author: ANALYST_EMAIL });
             saveIncidents();
-            document.getElementById('newNote').value = '';
+            const newNoteField = document.getElementById('newNote');
+            if (newNoteField) newNoteField.value = '';
             renderIncidentDetail();
             showToast("Note added successfully");
         }
     }
     
-    // Add containment action
     function addContainmentAction(id) {
         const action = document.getElementById('newAction')?.value;
         if (!action) {
@@ -952,19 +1162,15 @@
             if (!incident.containmentActions) incident.containmentActions = [];
             incident.containmentActions.push(action);
             if (!incident.timeline) incident.timeline = [];
-            incident.timeline.push({ 
-                date: new Date().toISOString(), 
-                message: `Containment action taken: ${action}`, 
-                type: "update" 
-            });
+            incident.timeline.push({ date: new Date().toISOString(), message: `Containment action taken: ${action}`, type: "update" });
             saveIncidents();
-            document.getElementById('newAction').value = '';
+            const newActionField = document.getElementById('newAction');
+            if (newActionField) newActionField.value = '';
             renderIncidentDetail();
             showToast(`Action recorded: ${action}`);
         }
     }
     
-    // Escalate to Admin - flag critical incidents that need admin attention
     function escalateIncident(id) {
         const incident = incidents.find(i => i.id === id);
         if (incident) {
@@ -976,16 +1182,14 @@
             incident.escalatedTo = "admin@sec-lab.com";
             incident.escalatedDate = new Date().toISOString();
             if (!incident.timeline) incident.timeline = [];
-            incident.timeline.push({ 
-                date: new Date().toISOString(), 
-                message: `🚨 ESCALATED to Admin - Requires immediate attention`, 
-                type: "update" 
-            });
+            incident.timeline.push({ date: new Date().toISOString(), message: `🚨 ESCALATED to Admin - Requires immediate attention`, type: "update" });
             saveIncidents();
             updateWorkloadSummary();
             renderIncidentQueue();
+            renderWorkloadPage();
+            renderEscalatedPage();
             selectIncident(id);
-            showToast(`⚠ Incident ${id} escalated to Admin`);
+            showToast(`Incident ${id} escalated to Admin`);
         }
     }
     
@@ -998,35 +1202,133 @@
         setTimeout(() => toast.remove(), 3000);
     }
     
-    document.getElementById('refreshQueueBtn').addEventListener('click', () => {
-        loadIncidents();
-        showToast("Queue refreshed - Data synced with User Dashboard");
-    });
-    
-    function logout() {
-        alert("Analyst session ended. Redirecting to login...");
-        // In production, redirect to login page
+    // ========== PAGE NAVIGATION ==========
+    function switchPage(pageName) {
+        document.querySelectorAll('.page-content').forEach(page => {
+            page.classList.remove('active-page');
+        });
+        const targetPage = document.getElementById(`${pageName}Page`);
+        if (targetPage) targetPage.classList.add('active-page');
+        
+        document.querySelectorAll('.sidebar-item').forEach(item => {
+            item.classList.remove('active');
+            if (item.getAttribute('data-page') === pageName) {
+                item.classList.add('active');
+            }
+        });
+        
+        if (pageName === 'workload') {
+            renderWorkloadPage();
+        } else if (pageName === 'escalated') {
+            renderEscalatedPage();
+        } else if (pageName === 'assigned') {
+            renderIncidentQueue();
+        }
     }
     
-    // Auto-refresh every 30 seconds to sync with User Dashboard
+    // Initialize sidebar navigation
+    document.querySelectorAll('.sidebar-item').forEach(item => {
+        item.addEventListener('click', () => {
+            const page = item.getAttribute('data-page');
+            if (page) switchPage(page);
+        });
+    });
+    
+    const refreshBtn = document.getElementById('refreshQueueBtn');
+    if (refreshBtn) {
+        refreshBtn.addEventListener('click', () => {
+            loadIncidents();
+            showToast("Queue refreshed - Data synced with Admin Dashboard");
+        });
+    }
+    
+    // Auto-refresh every 30 seconds to sync with Admin dashboard
     setInterval(() => {
         loadIncidents();
-        if (selectedIncidentId) {
-            const stillExists = incidents.find(i => i.id === selectedIncidentId);
-            if (!stillExists) selectedIncidentId = null;
-        }
-        updateWorkloadSummary();
-        renderIncidentQueue();
-        if (selectedIncidentId) renderIncidentDetail();
     }, 30000);
     
-    // Initial load
-    loadIncidents();
-     function confirmLogout() {
+    function confirmLogout() {
         if (confirm('Are you sure you want to logout? Your session will be terminated.')) {
             window.location.href = '/Logout';
         }
     }
+    // Add this function to fix the assignAnalystToIncident function
+function assignAnalystToIncident() {
+    const incId = document.getElementById('assignIncidentSelect').value;
+    const analystEmail = document.getElementById('assignAnalystSelect').value;
+    if (!incId || !analystEmail) { showToast("Select both incident and analyst"); return; }
+    const incident = incidents.find(i => i.id === incId);
+    if (incident) {
+        incident.assignedTo = analystEmail;
+        incident.assignedDate = new Date().toISOString();
+        incident.status = "In Progress";
+        incident.workflowStage = "Triage";
+        if (!incident.timeline) incident.timeline = [];
+        incident.timeline.push({ 
+            date: new Date().toISOString(), 
+            message: `Assigned to analyst ${analystEmail} for investigation`, 
+            type: "update" 
+        });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(incidents));
+        addAuditLog("Admin", "Assigned Analyst", `${incId} → ${analystEmail}`);
+        refreshData();
+        showToast(`Assigned ${incId} to ${analystEmail}`);
+    }
+}
+
+// Also fix the reassignIncident function
+function reassignIncident(incId) {
+    const newAnalyst = prompt("Enter analyst email to assign (e.g., security.analyst@sec-lab.com):");
+    if (newAnalyst) {
+        const incident = incidents.find(i => i.id === incId);
+        if (incident) { 
+            incident.assignedTo = newAnalyst;
+            incident.assignedDate = new Date().toISOString();
+            incident.status = "In Progress";
+            if (!incident.timeline) incident.timeline = [];
+            incident.timeline.push({ 
+                date: new Date().toISOString(), 
+                message: `Reassigned to analyst ${newAnalyst}`, 
+                type: "update" 
+            });
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(incidents)); 
+            addAuditLog("Admin", "Reassigned Incident", `${incId} → ${newAnalyst}`); 
+            refreshData(); 
+            showToast(`Reassigned ${incId} to ${newAnalyst}`); 
+        }
+    }
+}
+function forceSyncWithAdmin() {                                                ////added
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (stored) {
+        incidents = JSON.parse(stored);
+        saveIncidents();
+        loadIncidents(); // Reload all displays
+        showToast("🔄 Force synced with Admin Dashboard");
+    }
+}
+function ensureIncidentFields(incident) {
+    if (!incident.timeline) incident.timeline = [];
+    if (!incident.analystNotes) incident.analystNotes = [];
+    if (!incident.containmentActions) incident.containmentActions = [];              //added
+    if (!incident.assignedDate && incident.assignedTo) {
+        incident.assignedDate = new Date().toISOString();
+    }
+    if (!incident.workflowStage) incident.workflowStage = "Triage";
+    return incident;
+}
+function debugIncidents() {
+    console.log("All incidents:", incidents);
+    const myIncidents = incidents.filter(i => i.assignedTo === ANALYST_EMAIL);
+    console.log(`Incidents assigned to ${ANALYST_EMAIL}:`, myIncidents);
+    const unassignedOpen = incidents.filter(i => i.status === "Open" && !i.assignedTo);
+    console.log("Unassigned open incidents:", unassignedOpen);
+    
+    showToast(`Found ${myIncidents.length} assigned to you, ${unassignedOpen.length} unassigned`);
+}
+    
+    // Initial load
+    loadIncidents();
 </script>
 </body>
 </html>

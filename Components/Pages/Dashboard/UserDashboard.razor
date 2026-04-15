@@ -736,6 +736,15 @@
             border-color: #c0392b;
             color: #c0392b;
         }
+
+        /* Page content containers */
+        .page-content {
+            display: none;
+        }
+
+        .page-content.active-page {
+            display: block;
+        }
     </style>
 </head>
 <body>
@@ -744,137 +753,164 @@
 
     <!-- NAVBAR -->
     <div class="navbar">
-    <div class="logo">SEC<span>URITY</span>SYSTEM</div>
-    <div class="nav-right">
-        <div class="nav-user">
-            <div class="pulse-dot"></div>
-            <span>END USER</span>
+        <div class="logo">SEC<span>URITY</span>SYSTEM</div>
+        <div class="nav-right">
+            <div class="nav-user">
+                <div class="pulse-dot"></div>
+                <span>END USER</span>
+            </div>
+            <div class="user-avatar" id="userInitial">JD</div>
+            <button onclick="confirmLogout()" class="btn-logout">
+                <i class="fas fa-sign-out-alt"></i> LOGOUT
+            </button>
         </div>
-        <div class="user-avatar">JD</div>
-        <a href="/Logout" class="btn-logout">
-            <i class="fas fa-sign-out-alt"></i> LOGOUT
-        </a>
     </div>
-</div>
 
     <div class="dashboard-body">
         <!-- SIDEBAR -->
         <div class="sidebar">
             <div class="sidebar-section">
                 <div class="sidebar-label">NAVIGATION</div>
-                <div class="sidebar-item active">
+                <div class="sidebar-item active" data-page="dashboard">
                     <span class="icon"><i class="fas fa-tachometer-alt"></i></span>
                     <span>DASHBOARD</span>
                 </div>
-                <div class="sidebar-item">
+                <div class="sidebar-item" data-page="reports">
                     <span class="icon"><i class="fas fa-flag"></i></span>
                     <span>REPORTS</span>
                     <span class="sidebar-badge" id="openIncidentCount">0</span>
                 </div>
-                <div class="sidebar-item">
-                    <span class="icon"><i class="fas fa-history"></i></span>
-                    <span>AUDIT LOG</span>
-                </div>
-            </div>
-            <div class="sidebar-section">
-                <div class="sidebar-label">THREAT INTEL</div>
-                <div class="sidebar-item"><span class="icon"><i class="fas fa-shield-alt"></i></span><span>SECURITY SCORE</span></div>
-                <div class="sidebar-item"><span class="icon"><i class="fas fa-database"></i></span><span>IOC FEEDS</span></div>
             </div>
         </div>
 
         <!-- MAIN CONTENT -->
         <div class="main-content">
-            <div class="page-header">
-                <h1>INCIDENT <span class="accent">DASHBOARD</span></h1>
-                <div class="sub">REPORT & TRACK SECURITY INCIDENTS // REAL-TIME MONITORING</div>
-            </div>
+            <!-- DASHBOARD PAGE -->
+            <div id="dashboardPage" class="page-content active-page">
+                <div class="page-header">
+                    <h1>INCIDENT <span class="accent">DASHBOARD</span></h1>
+                    <div class="sub">REPORT & TRACK SECURITY INCIDENTS // REAL-TIME MONITORING</div>
+                </div>
 
-            <!-- STAT CARDS -->
-            <div class="stats-row">
-                <div class="stat-card red">
-                    <div class="stat-value" id="statOpen">0</div>
-                    <div class="stat-label">OPEN INCIDENTS</div>
-                    <div class="stat-icon"><i class="fas fa-exclamation-triangle"></i></div>
-                </div>
-                <div class="stat-card amber">
-                    <div class="stat-value" id="statInProgress">0</div>
-                    <div class="stat-label">IN PROGRESS</div>
-                    <div class="stat-icon"><i class="fas fa-spinner"></i></div>
-                </div>
-                <div class="stat-card green">
-                    <div class="stat-value" id="statResolved">0</div>
-                    <div class="stat-label">RESOLVED</div>
-                    <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
-                </div>
-                <div class="stat-card blue">
-                    <div class="stat-value" id="statTotal">0</div>
-                    <div class="stat-label">TOTAL REPORTED</div>
-                    <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
-                </div>
-            </div>
-
-            <!-- GRID: REPORT FORM + INCIDENTS LIST -->
-            <div class="grid-two">
-                <!-- REPORT NEW INCIDENT FORM -->
-                <div class="card">
-                    <div class="section-heading">
-                        <h2><i class="fas fa-plus-circle"></i> REPORT NEW INCIDENT</h2>
-                        <div class="section-tag">FORM 554-B</div>
+                <!-- STAT CARDS -->
+                <div class="stats-row">
+                    <div class="stat-card red">
+                        <div class="stat-value" id="statOpen">0</div>
+                        <div class="stat-label">OPEN INCIDENTS</div>
+                        <div class="stat-icon"><i class="fas fa-exclamation-triangle"></i></div>
                     </div>
-                    <form id="incidentForm">
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label>INCIDENT TYPE</label>
-                                <select id="incidentType" required>
-                                    <option value="">SELECT TYPE</option>
-                                    <option value="Phishing">PHISHING ATTEMPT</option>
-                                    <option value="Malware">MALWARE DETECTION</option>
-                                    <option value="Data Breach">DATA BREACH</option>
-                                    <option value="Unauthorized Access">UNAUTHORIZED ACCESS</option>
-                                    <option value="DDoS">DDoS ATTACK</option>
-                                    <option value="Other">OTHER</option>
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <label>SEVERITY LEVEL</label>
-                                <div class="severity-row">
-                                    <button type="button" class="sev-btn" data-sev="Low">LOW</button>
-                                    <button type="button" class="sev-btn" data-sev="Medium">MEDIUM</button>
-                                    <button type="button" class="sev-btn" data-sev="High">HIGH</button>
-                                    <button type="button" class="sev-btn" data-sev="Critical">CRITICAL</button>
-                                </div>
-                                <input type="hidden" id="severityValue" required>
-                            </div>
-                        </div>
-                        <div class="form-group">
-                            <label>DESCRIPTION</label>
-                            <textarea id="description" rows="3" placeholder="Provide detailed description of the security incident..." required></textarea>
-                        </div>
-                        <div class="upload-zone" id="uploadZone">
-                            <i class="fas fa-cloud-upload-alt"></i> CLICK OR DRAG FILES (EVIDENCE)
-                            <input type="file" id="attachments" multiple accept=".jpg,.png,.pdf,.txt,.log" style="display:none">
-                        </div>
-                        <div id="attachmentPreview" style="margin-bottom: 14px; font-size: 10px;"></div>
-                        <button type="submit" class="btn-submit"><i class="fas fa-paper-plane"></i> SUBMIT INCIDENT</button>
-                    </form>
+                    <div class="stat-card amber">
+                        <div class="stat-value" id="statInProgress">0</div>
+                        <div class="stat-label">IN PROGRESS</div>
+                        <div class="stat-icon"><i class="fas fa-spinner"></i></div>
+                    </div>
+                    <div class="stat-card green">
+                        <div class="stat-value" id="statResolved">0</div>
+                        <div class="stat-label">RESOLVED</div>
+                        <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+                    </div>
+                    <div class="stat-card blue">
+                        <div class="stat-value" id="statTotal">0</div>
+                        <div class="stat-label">TOTAL REPORTED</div>
+                        <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
+                    </div>
                 </div>
 
-                <!-- MY INCIDENTS LIST -->
+                <!-- GRID: REPORT FORM + INCIDENTS LIST -->
+                <div class="grid-two">
+                    <!-- REPORT NEW INCIDENT FORM -->
+                    <div class="card">
+                        <div class="section-heading">
+                            <h2><i class="fas fa-plus-circle"></i> REPORT NEW INCIDENT</h2>
+                            <div class="section-tag">FORM 554-B</div>
+                        </div>
+                        <form id="incidentForm">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>INCIDENT TYPE</label>
+                                    <select id="incidentType" required>
+                                        <option value="">SELECT TYPE</option>
+                                        <option value="Phishing">PHISHING ATTEMPT</option>
+                                        <option value="Malware">MALWARE DETECTION</option>
+                                        <option value="Data Breach">DATA BREACH</option>
+                                        <option value="Unauthorized Access">UNAUTHORIZED ACCESS</option>
+                                        <option value="DDoS">DDoS ATTACK</option>
+                                        <option value="Other">OTHER</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>SEVERITY LEVEL</label>
+                                    <div class="severity-row">
+                                        <button type="button" class="sev-btn" data-sev="Low">LOW</button>
+                                        <button type="button" class="sev-btn" data-sev="Medium">MEDIUM</button>
+                                        <button type="button" class="sev-btn" data-sev="High">HIGH</button>
+                                        <button type="button" class="sev-btn" data-sev="Critical">CRITICAL</button>
+                                    </div>
+                                    <input type="hidden" id="severityValue" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>DESCRIPTION</label>
+                                <textarea id="description" rows="3" placeholder="Provide detailed description of the security incident..." required></textarea>
+                            </div>
+                            <div class="upload-zone" id="uploadZone">
+                                <i class="fas fa-cloud-upload-alt"></i> CLICK OR DRAG FILES (EVIDENCE)
+                                <input type="file" id="attachments" multiple accept=".jpg,.png,.pdf,.txt,.log" style="display:none">
+                            </div>
+                            <div id="attachmentPreview" style="margin-bottom: 14px; font-size: 10px;"></div>
+                            <button type="submit" class="btn-submit"><i class="fas fa-paper-plane"></i> SUBMIT INCIDENT</button>
+                        </form>
+                    </div>
+
+                    <!-- MY INCIDENTS LIST -->
+                    <div class="card">
+                        <div class="section-heading">
+                            <h2><i class="fas fa-list-ul"></i> MY INCIDENTS</h2>
+                            <button class="refresh-btn" id="refreshIncidentsBtn"><i class="fas fa-sync-alt"></i> SYNC</button>
+                        </div>
+                        <div style="overflow-x: auto;">
+                            <table class="incident-table">
+                                <thead>
+                                    <tr><th>ID</th><th>TYPE</th><th>SEVERITY</th><th>REPORTED</th><th>STATUS</th><th></th></tr>
+                                </thead>
+                                <tbody id="incidentsTableBody">
+                                    <tr><td colspan="6" style="text-align:center; color:#4a6170;"><i class="fas fa-spinner fa-spin"></i> LOADING INCIDENTS...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- REPORTS PAGE -->
+            <div id="reportsPage" class="page-content">
+                <div class="page-header">
+                    <h1>INCIDENT <span class="accent">REPORTS</span></h1>
+                    <div class="sub">VIEW AND MANAGE INCIDENT REPORTS</div>
+                </div>
                 <div class="card">
                     <div class="section-heading">
-                        <h2><i class="fas fa-list-ul"></i> MY INCIDENTS</h2>
-                        <button class="refresh-btn" id="refreshIncidentsBtn"><i class="fas fa-sync-alt"></i> SYNC</button>
+                        <h2><i class="fas fa-file-alt"></i> ALL INCIDENT REPORTS</h2>
+                        <button class="refresh-btn" onclick="exportReportsToCSV()"><i class="fas fa-download"></i> EXPORT CSV</button>
                     </div>
                     <div style="overflow-x: auto;">
                         <table class="incident-table">
                             <thead>
-                                <tr><th>ID</th><th>TYPE</th><th>SEVERITY</th><th>REPORTED</th><th>STATUS</th><th></th></tr>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>REPORTED BY</th>
+                                    <th>TYPE</th>
+                                    <th>SEVERITY</th>
+                                    <th>DESCRIPTION</th>
+                                    <th>REPORTED DATE</th>
+                                    <th>STATUS</th>
+                                    <th>ACTION</th>
+                                </tr>
                             </thead>
-                            <tbody id="incidentsTableBody">
-                                <tr><td colspan="6" style="text-align:center; color:#4a6170;"><i class="fas fa-spinner fa-spin"></i> LOADING INCIDENTS...</td></tr>
+                            <tbody id="reportsTableBody">
+                                <tr><td colspan="8" style="text-align:center; color:#4a6170;">Loading...</td></tr>
                             </tbody>
-                         </table>
+                        </table>
                     </div>
                 </div>
             </div>
@@ -901,7 +937,13 @@
 </div>
 
 <script>
-    // ========== DATA STORAGE ==========
+    // ========== CURRENT USER ==========
+    let currentUser = "John Doe";
+    let currentUserEmail = "john.doe@company.com";
+    
+    document.getElementById('userInitial').innerText = currentUser.split(' ').map(n=>n[0]).join('');
+    
+    // ========== INCIDENT DATA ==========
     let incidents = [];
 
     function loadIncidentsFromStorage() {
@@ -910,9 +952,9 @@
             incidents = JSON.parse(stored);
         } else {
             incidents = [
-                { id: "INC-1001", type: "Phishing", severity: "High", description: "Suspicious email impersonating IT department asking for credentials.", attachments: ["phish_screen.png"], status: "In Progress", reportedDate: new Date(Date.now() - 3*24*60*60*1000).toISOString(), timeline: [{ date: new Date(Date.now() - 3*24*60*60*1000).toISOString(), message: "Incident reported by user", type: "report" }, { date: new Date(Date.now() - 2*24*60*60*1000).toISOString(), message: "Security team assigned - investigating", type: "update" }] },
-                { id: "INC-1002", type: "Unauthorized Access", severity: "Critical", description: "Multiple failed login attempts followed by successful login from unknown IP.", attachments: ["access_logs.csv"], status: "Open", reportedDate: new Date(Date.now() - 1*24*60*60*1000).toISOString(), timeline: [{ date: new Date(Date.now() - 1*24*60*60*1000).toISOString(), message: "Incident reported", type: "report" }] },
-                { id: "INC-1003", type: "Malware", severity: "Medium", description: "Antivirus detected potentially unwanted application.", attachments: [], status: "Resolved", reportedDate: new Date(Date.now() - 7*24*60*60*1000).toISOString(), timeline: [{ date: new Date(Date.now() - 7*24*60*60*1000).toISOString(), message: "Reported", type: "report" }, { date: new Date(Date.now() - 6*24*60*60*1000).toISOString(), message: "Malware removed - system clean", type: "resolution" }] }
+                { id: "INC-1001", type: "Phishing", severity: "High", description: "Suspicious email impersonating IT department asking for credentials.", attachments: ["phish_screen.png"], status: "In Progress", reportedDate: new Date(Date.now() - 3*24*60*60*1000).toISOString(), reportedBy: "John Doe", reportedByEmail: "john.doe@company.com", timeline: [{ date: new Date(Date.now() - 3*24*60*60*1000).toISOString(), message: "Incident reported by user", type: "report" }, { date: new Date(Date.now() - 2*24*60*60*1000).toISOString(), message: "Security team assigned - investigating", type: "update" }] },
+                { id: "INC-1002", type: "Unauthorized Access", severity: "Critical", description: "Multiple failed login attempts followed by successful login from unknown IP.", attachments: ["access_logs.csv"], status: "Open", reportedDate: new Date(Date.now() - 1*24*60*60*1000).toISOString(), reportedBy: "Sarah Smith", reportedByEmail: "sarah.smith@company.com", timeline: [{ date: new Date(Date.now() - 1*24*60*60*1000).toISOString(), message: "Incident reported", type: "report" }] },
+                { id: "INC-1003", type: "Malware", severity: "Medium", description: "Antivirus detected potentially unwanted application.", attachments: [], status: "Resolved", reportedDate: new Date(Date.now() - 7*24*60*60*1000).toISOString(), reportedBy: "John Doe", reportedByEmail: "john.doe@company.com", timeline: [{ date: new Date(Date.now() - 7*24*60*60*1000).toISOString(), message: "Reported", type: "report" }, { date: new Date(Date.now() - 6*24*60*60*1000).toISOString(), message: "Malware removed - system clean", type: "resolution" }] }
             ];
             saveIncidentsToStorage();
         }
@@ -932,21 +974,25 @@
         const openCount = incidents.filter(i => i.status === 'Open').length;
         const progressCount = incidents.filter(i => i.status === 'In Progress').length;
         const resolvedCount = incidents.filter(i => i.status === 'Resolved').length;
+        
         document.getElementById('statOpen').innerText = openCount;
         document.getElementById('statInProgress').innerText = progressCount;
         document.getElementById('statResolved').innerText = resolvedCount;
         document.getElementById('statTotal').innerText = incidents.length;
         document.getElementById('openIncidentCount').innerText = openCount;
+        
         renderIncidentsTable();
+        renderReportsTable();
     }
 
     function renderIncidentsTable() {
         const tbody = document.getElementById('incidentsTableBody');
-        if (!incidents.length) {
+        const userIncidents = incidents.filter(i => i.reportedBy === currentUser);
+        if (!userIncidents.length) {
             tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#4a6170;">NO INCIDENTS REPORTED</td></tr>';
             return;
         }
-        tbody.innerHTML = incidents.map(inc => {
+        tbody.innerHTML = userIncidents.map(inc => {
             let statusClass = inc.status === 'Open' ? 'badge-open' : (inc.status === 'In Progress' ? 'badge-progress' : 'badge-resolved');
             let sevClass = inc.severity === 'Critical' ? 'sev-critical' : (inc.severity === 'High' ? 'sev-high' : (inc.severity === 'Medium' ? 'sev-medium' : 'sev-low'));
             return `<tr>
@@ -958,6 +1004,55 @@
                         <td><button class="action-btn" onclick="showTimeline('${inc.id}')"><i class="fas fa-clock"></i> TIMELINE</button></td>
                      </tr>`;
         }).join('');
+    }
+    
+    function renderReportsTable() {
+        const tbody = document.getElementById('reportsTableBody');
+        if (!incidents.length) {
+            tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:#4a6170;">NO REPORTS AVAILABLE</td></tr>';
+            return;
+        }
+        tbody.innerHTML = incidents.map(inc => {
+            let statusClass = inc.status === 'Open' ? 'badge-open' : (inc.status === 'In Progress' ? 'badge-progress' : 'badge-resolved');
+            let sevClass = inc.severity === 'Critical' ? 'sev-critical' : (inc.severity === 'High' ? 'sev-high' : (inc.severity === 'Medium' ? 'sev-medium' : 'sev-low'));
+            return `<tr>
+                        <td class="inc-id">${inc.id}</td>
+                        <td>${inc.reportedBy}</td>
+                        <td>${inc.type}</td>
+                        <td><span class="badge-sev ${sevClass}">${inc.severity}</span></td>
+                        <td style="max-width: 200px; overflow: hidden; text-overflow: ellipsis;">${inc.description.substring(0, 50)}${inc.description.length > 50 ? '...' : ''}</td>
+                        <td>${formatDate(inc.reportedDate)}</td>
+                        <td><span class="badge-status ${statusClass}">${inc.status}</span></td>
+                        <td><button class="action-btn" onclick="showTimeline('${inc.id}')"><i class="fas fa-eye"></i> VIEW</button></td>
+                     </tr>`;
+        }).join('');
+    }
+    
+    function exportReportsToCSV() {
+        let csvContent = "ID,Reported By,Type,Severity,Description,Reported Date,Status\n";
+        incidents.forEach(inc => {
+            csvContent += `${inc.id},${inc.reportedBy},${inc.type},${inc.severity},"${inc.description.replace(/"/g, '""')}",${inc.reportedDate},${inc.status}\n`;
+        });
+        const blob = new Blob([csvContent], { type: 'text/csv' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `incident_reports_${new Date().toISOString().split('T')[0]}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showAlert("Reports exported successfully!", "success");
+    }
+    
+    function showAlert(message, type) {
+        const alertDiv = document.createElement('div');
+        alertDiv.className = 'alert-success';
+        alertDiv.style.position = 'fixed';
+        alertDiv.style.top = '80px';
+        alertDiv.style.right = '20px';
+        alertDiv.style.zIndex = '9999';
+        alertDiv.innerHTML = `<i class="fas fa-check-circle"></i> ${message}`;
+        document.body.appendChild(alertDiv);
+        setTimeout(() => alertDiv.remove(), 3000);
     }
 
     function generateIncidentId() {
@@ -1012,6 +1107,8 @@
             attachments: attachments,
             status: 'Open',
             reportedDate: new Date().toISOString(),
+            reportedBy: currentUser,
+            reportedByEmail: currentUserEmail,
             timeline: [{ date: new Date().toISOString(), message: `Incident reported: ${type} - ${selectedSeverity} severity`, type: "report" }]
         };
         incidents.unshift(newIncident);
@@ -1023,11 +1120,7 @@
         document.querySelectorAll('.sev-btn').forEach(b => b.classList.remove('active-low','active-medium','active-high','active-critical'));
         document.getElementById('attachmentPreview').innerHTML = '';
         fileInput.value = '';
-        const alertDiv = document.createElement('div');
-        alertDiv.className = 'alert-success';
-        alertDiv.innerHTML = `<i class="fas fa-check-circle"></i> Incident ${newIncident.id} reported successfully.`;
-        document.querySelector('#incidentForm').prepend(alertDiv);
-        setTimeout(() => alertDiv.remove(), 3000);
+        showAlert(`Incident ${newIncident.id} reported successfully!`, "success");
     });
 
     function showTimeline(incidentId) {
@@ -1036,6 +1129,7 @@
         const timelineHtml = `
             <div class="incident-detail-box">
                 <strong>${incident.id}</strong> | ${incident.type} | <span style="color:#c0392b;">${incident.status}</span><br>
+                <strong>Reported by:</strong> ${incident.reportedBy} (${incident.reportedByEmail})<br>
                 ${incident.description}<br>
                 ${incident.attachments.length ? `<i class="fas fa-paperclip"></i> ${incident.attachments.join(', ')}` : 'No attachments'}
             </div>
@@ -1059,13 +1153,36 @@
 
     document.getElementById('refreshIncidentsBtn').addEventListener('click', () => {
         loadIncidentsFromStorage();
+        showAlert("Incidents refreshed!", "success");
     });
 
-    function logout() {
-        alert("Session terminated. Redirecting...");
+    // Page navigation
+    function switchPage(pageName) {
+        document.getElementById('dashboardPage').classList.remove('active-page');
+        document.getElementById('reportsPage').classList.remove('active-page');
+        
+        document.getElementById(`${pageName}Page`).classList.add('active-page');
+        
+        document.querySelectorAll('.sidebar-item').forEach(item => {
+            item.classList.remove('active');
+            if (item.getAttribute('data-page') === pageName) {
+                item.classList.add('active');
+            }
+        });
+        
+        if (pageName === 'reports') {
+            renderReportsTable();
+        }
     }
+    
+    document.querySelectorAll('.sidebar-item').forEach(item => {
+        item.addEventListener('click', () => {
+            const page = item.getAttribute('data-page');
+            if (page) switchPage(page);
+        });
+    });
 
-    // Simulate auto updates
+    // Simulate status updates
     function simulateStatusUpdates() {
         setInterval(() => {
             let updated = false;
@@ -1088,10 +1205,16 @@
     }
 
     // Initialize
-    loadIncidentsFromStorage();
-    simulateStatusUpdates();
-     function confirmLogout() {
+    function initialize() {
+        loadIncidentsFromStorage();
+        simulateStatusUpdates();
+    }
+    
+    initialize();
+    
+    function confirmLogout() {
         if (confirm('Are you sure you want to logout? Your session will be terminated.')) {
+            alert("Logging out...");
             window.location.href = '/Logout';
         }
     }
